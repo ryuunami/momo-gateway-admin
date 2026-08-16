@@ -1,0 +1,98 @@
+package com.github.ryuunami.momo.model.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.Instant;
+
+/**
+ * 用户表
+ */
+@Getter
+@Setter
+@Entity
+@Table(name = "mo_user")
+public class UserEntity {
+    // 用户ID
+    @Id
+    @Size(max = 50)
+    @Column(name = "user_id", nullable = false, length = 50)
+    private String userId;
+
+    // 用户名称
+    @Size(max = 200)
+    @NotNull
+    @Column(name = "user_name", nullable = false, length = 200)
+    private String userName;
+
+    // 登录ID
+    @Size(max = 100)
+    @NotNull
+    @Column(name = "login_id", nullable = false, length = 100)
+    private String loginId;
+
+    // 登录密码
+    @Size(max = 200)
+    @NotNull
+    @Column(name = "password", nullable = false, length = 200)
+    private String password;
+
+    // 机构ID
+    @Size(max = 50)
+    @NotNull
+    @Column(name = "org_id", nullable = false, length = 50)
+    private String orgId;
+
+    // 排序号
+    @Column(name = "order_num")
+    private Integer orderNum;
+
+    // 手机号
+    @Size(max = 50)
+    @Column(name = "mobile", length = 50)
+    private String mobile;
+
+    // 邮箱
+    @Size(max = 100)
+    @Column(name = "email", length = 100)
+    private String email;
+
+    // 电话
+    @Size(max = 50)
+    @Column(name = "phone", length = 50)
+    private String phone;
+
+    // 头像
+    @Size(max = 100)
+    @Column(name = "avatar", length = 100)
+    private String avatar;
+
+    // 密码修改时间
+    @Column(name = "password_modify_time")
+    private Instant passwordModifyTime;
+
+    // 是否启用
+    @Size(max = 1)
+    @Column(name = "enable", length = 1)
+    private String enable;
+
+    // 创建时间
+    @Column(name = "create_time")
+    private Instant createTime;
+
+    // 更新时间
+    @Column(name = "update_time")
+    private Instant updateTime;
+
+    // 操作人
+    @Size(max = 50)
+    @Column(name = "operate_user", length = 50)
+    private String operateUser;
+
+}

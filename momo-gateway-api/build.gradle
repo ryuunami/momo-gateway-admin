@@ -1,0 +1,59 @@
+description 'MOMO API网关管理平台父项目'
+
+buildscript {
+    apply from: 'dependencies.gradle' // 引入依赖库
+    //设置仓库
+    repositories {
+        maven { url 'https://maven.aliyun.com/nexus/content/groups/public/' }
+        maven { url 'https://repo.spring.io/milestone'}
+    }
+    dependencies {
+        classpath libraries.'spring-boot-gradle-plugin'
+    }
+}
+
+allprojects {
+    group = project_group
+    version = project_version
+
+    //设置仓库
+    repositories {
+        maven { url 'https://maven.aliyun.com/nexus/content/groups/public/' }
+        maven { url 'https://repo.spring.io/milestone'}
+    }
+}
+
+subprojects {
+    apply plugin: 'idea'
+    apply plugin: 'java-library'
+    apply plugin: 'org.springframework.boot'
+    apply plugin: "io.spring.dependency-management"
+    def javaVersion = project.findProperty('project_jdk') ?: '25'
+    // 设置工具链
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(javaVersion.toString().toInteger())
+        }
+    }
+
+    dependencyManagement {
+        imports {
+            mavenBom libraries.'spring-cloud'
+        }
+    }
+
+    dependencies {
+        implementation 'org.springframework.boot:spring-boot-devtools'  // 允许进行项目的热部署
+        // 以下为测试环境的相关依赖配置
+        testImplementation 'org.springframework.boot:spring-boot-starter-test'
+        // 以下为Lombok插件的相关依赖配置
+        compileOnly libraries.'lombok'  // 在编译的时候生效
+        annotationProcessor libraries.'lombok'  // 在注解的时候让其生效
+    }
+
+    test {
+        useJUnitPlatform()
+    }
+
+    [compileJava, compileTestJava, javadoc]*.options*.encoding = 'UTF-8' // 编码配置
+}

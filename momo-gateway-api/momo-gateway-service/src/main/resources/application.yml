@@ -1,0 +1,62 @@
+server:
+  port: 35000
+
+spring:
+  config:
+    import: classpath:application-redis-${gateway-config.redis.mode}.yml
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: '*'
+                allowedMethods: '*'
+                allowedHeaders: '*'
+                maxAge: 30
+            add-to-simple-url-handler-mapping: true
+          httpclient:
+            connect-timeout: ${gateway-config.http.connect-timeout}
+            pool:
+              max-idle-time: 1000
+            response-timeout: ${gateway-config.http.response-timeout}
+          routes:
+  #            - id: uias-oauth-service  #路由唯一标识
+  #              uri: http://127.0.0.1:27000  #从nocas进行转发
+  #              order: 1 #优先级，数字越小优先级越高
+  #              predicates: #断言 配置哪个路径才转发
+  #                - Path=/routest/**
+  http:
+    codecs:
+      max-in-memory-size: 104857600
+  r2dbc:
+    url: r2dbc:${gateway-config.db.type}://${gateway-config.db.host}:${gateway-config.db.port}/${gateway-config.db.database}?${gateway-config.db.params}
+    username: ${gateway-config.db.username}
+    password: ${gateway-config.db.password}
+    pool:
+      enabled: true
+      initial-size: ${gateway-config.db.initial-size}
+      max-size: ${gateway-config.db.max-size}
+      max-idle-time: ${gateway-config.db.max-idle-time}
+      max-life-time: ${gateway-config.db.max-life-time}
+      validation-query: SELECT 1
+      # 连接验证配置
+      validation-depth: remote
+      # 连接泄露检测时间
+      max-acquire-time: 60s
+  mvc:
+    problemdetails:
+      enable: true
+
+springdoc:
+  swagger-ui:
+    oauth:
+      clientId: exchange
+      clientSecret: exchange
+    path: /exchange/swagger-ui.html
+    enabled: ${gateway-config.swagger.enable}
+  oAuthFlow:
+    tokenUrl: ${gateway-config.swagger.token-url}
+logging:
+  config: classpath:logback-spring.xml

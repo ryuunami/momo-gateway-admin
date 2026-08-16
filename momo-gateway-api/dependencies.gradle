@@ -1,0 +1,36 @@
+ext.versions = [
+        springboot            : '4.1.0', // SpringBoot版本号
+        springcloud           : '2025.1.2', // SpringCloud版本号
+        lombok                : '1.18.46', // Lombok插件对应的版本号
+        mapstruct             : '1.6.3',  //mapstruct
+        lombokMapstructbinding: '0.2.0', //mapstruct
+        jacksonannotations    : '2.22',
+        querydsl              : '7.3.0',
+        mysql                 : '8.4.0',
+        r2dbcmysql            : '1.0.4',
+        springdoc             : '3.0.3',
+        fastjson              : '2.0.62',
+        jsonpath              : '2.10.0',
+        caffeine              : '3.2.4',
+        httpclient5           : '5.6.1',
+
+]
+ext.libraries = [
+        'spring-boot-gradle-plugin'                  : "org.springframework.boot:spring-boot-gradle-plugin:${versions.springboot}",
+        'spring-cloud'                               : "org.springframework.cloud:spring-cloud-dependencies:${versions.springcloud}",
+        'lombok'                                     : "org.projectlombok:lombok:${versions.lombok}",
+        'mapstruct'                                  : "org.mapstruct:mapstruct:${versions.mapstruct}",
+        'mapstruct-processor'                        : "org.mapstruct:mapstruct-processor:${versions.mapstruct}",
+        'lombok-mapstruct-binding'                   : "org.projectlombok:lombok-mapstruct-binding:${versions.lombokMapstructbinding}",
+        'jackson-annotations'                        : "com.fasterxml.jackson.core:jackson-annotations:${versions.jacksonannotations}",
+        'querydsl-jpa'                               : "io.github.openfeign.querydsl:querydsl-jpa:${versions.querydsl}",
+        'querydsl-apt'                               : "io.github.openfeign.querydsl:querydsl-apt:${versions.querydsl}:jpa",
+        'mysql-connector-j'                          : "com.mysql:mysql-connector-j:${versions.mysql}",
+        'r2dbc-mysql'                                : "io.asyncer:r2dbc-mysql:${versions.r2dbcmysql}",
+        'springdoc-openapi-starter-webflux-ui'       : "org.springdoc:springdoc-openapi-starter-webflux-ui:${versions.springdoc}",
+        'springdoc-openapi-starter-webmvc-ui'        : "org.springdoc:springdoc-openapi-starter-webmvc-ui:${versions.springdoc}",
+        'fastjson2'                                  : "com.alibaba.fastjson2:fastjson2:${versions.fastjson}",
+        'json-path'                                  : "com.jayway.jsonpath:json-path:${versions.jsonpath}",
+        'caffeine'                                   : "com.github.ben-manes.caffeine:caffeine:${versions.caffeine}",
+        'httpclient5'                                : "org.apache.httpcomponents.client5:httpclient5:${versions.httpclient5}",
+]

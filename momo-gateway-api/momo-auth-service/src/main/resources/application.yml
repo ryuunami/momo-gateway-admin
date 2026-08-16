@@ -1,0 +1,46 @@
+server:
+  port: 30100
+  servlet:
+    context-path: /auth
+auth:
+  redis:
+    server: ${oauth-config.redis.server}
+    password: ${oauth-config.redis.password}
+    database: ${oauth-config.redis.database}
+  login-title: 基础平台身份认证系统
+  login-tab-title: 基础平台身份认证系统
+  record-number: 网站备案号：1XXXXXXXXXXX
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
+#    org.springframework.boot.autoconfigure: DEBUG
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: ${oauth-config.db.driver}
+    url: jdbc:${oauth-config.db.type}://${oauth-config.db.host}:${oauth-config.db.port}/${oauth-config.db.database}?${oauth-config.db.params}
+    username: ${oauth-config.db.username}
+    password: ${oauth-config.db.password}
+    hikari:
+      minimum-idle: ${oauth-config.db.minimum-idle}
+      maximum-pool-size: ${oauth-config.db.maximum-pool-size}
+      idle-timeout: ${oauth-config.db.idle-timeout}
+      auto-commit: true
+      max-lifetime: ${oauth-config.db.max-lifetime}
+      connection-timeout: ${oauth-config.db.connection-timeout}
+      connection-test-query: SELECT 1
+  jpa:
+    database-platform: ${oauth-config.db.dialect}
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+  thymeleaf:
+    prefix: classpath:/views/
+    suffix: .html
+    cache: false
+  threads:
+    virtual:
+      enabled: true

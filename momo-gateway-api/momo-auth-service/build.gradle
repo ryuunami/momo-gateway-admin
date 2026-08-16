@@ -1,0 +1,19 @@
+description = "MOMO AUTH SERVICE"
+
+dependencies {
+    implementation project(':momo-common')
+    implementation project(':momo-model')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.cloud:spring-cloud-starter'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
+    implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-authorization-server'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis-reactive'
+    implementation 'org.apache.commons:commons-pool2'
+    implementation libraries.'springdoc-openapi-starter-webmvc-ui'
+    implementation libraries.'querydsl-jpa'
+    implementation libraries.'fastjson2'
+    implementation libraries.'httpclient5'
+}

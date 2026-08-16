@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="">
+    <meta name="keywords" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${tabTitle}"></title>
+    <!-- Set render engine for 360 browser -->
+    <meta name="renderer" content="webkit">
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <script th:src="@{/js/jquery.min.js}"></script>
+    <script th:src="@{/js/bootstrap.min.js}"></script>
+    <script>
+        $(function () {
+            $("#btn").click(function () {
+                var name = $("#login_form_id").val();
+                var pass = $('#login_form_pass').val();
+                if (name == '' || pass == '') {
+                    alert("请完胜输入信息。")
+                    return false
+                } else {
+                    $("#loginForm").submit();
+                }
+
+                // if($("#login_form_id").val() == ""){
+                //     alert("请输入账号");
+                // }else if($("#login_form_pass").val() == ""){
+                //     alert("请输入密码");
+                // }else if($("#login_form_pass").val() == "Hebei@12369"){
+                //     alert("你使用的是初始化账号，请点击修改密码，进行修改");
+                // }else{
+                //     $("#loginForm").submit();
+                // }
+            });
+        });
+    </script>
+</head>
+
+<style th:inline="text">
+    .login_container {
+        height: 100vh;
+        background-image: url("[[@{/images/login_zf.png}]]");
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        -moz-background-size: 100% 100%;
+    }
+
+    .login_title {
+        margin: 0 auto;
+        font-size: 34px;
+        color: #ffffff;
+        font-weight: bolder;
+        text-align: center;
+        padding-top: 20vh;
+        padding-bottom: 5vh;
+        letter-spacing: 6px;
+    }
+
+    .login_content {
+        width: 870px;
+        background-color: #ffffff;
+        margin: 0 auto;
+        height: 400px;
+        display: flex;
+        flex-direction: row;
+    }
+
+    .content_left {
+        justify-content: start;
+        width: 470px;
+        background-image: url("[[@{/images}]]loginLeft.png");
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        -moz-background-size: 100% 100%;
+        border-right: 1px solid #cadbf6;
+    }
+
+    .content_right {
+        justify-content: end;
+        width: 400px;
+        background: #F5F5F5;
+        box-sizing: border-box;
+    }
+
+    .content_right h3 {
+        text-align: center;
+        color: #2882fe;
+        font-size: 20px;
+        padding: 70px 0 30px 0;
+    }
+
+    .user_form {
+        margin: 5px 50px;
+    }
+
+    .user_form nz-input-group {
+        margin-bottom: 20px;
+    }
+
+    .user_form .code_input {
+        width: 170px;
+    }
+
+    .footer_container {
+        text-align: center;
+        margin-top: 20px;
+        color: rgba(0, 0, 0, 0.65);
+    }
+
+    input {
+        background: #ffffff;
+    }
+
+    #imgObj {
+        vertical-align: middle;
+        float: right;
+    }
+
+    #securitycode {
+        vertical-align: middle;
+        width: 170px;
+    }
+
+    .psd_eye {
+        cursor: pointer;
+    }
+</style>
+<body>
+<div class="login_container">
+    <div class="login_title">
+        <span th:text="${title}"></span>
+    </div>
+    <div class="login_content">
+        <div class="content_left"></div>
+        <div class="content_right">
+            <h3>用户登录</h3>
+            <div class="user_form">
+                <div id="showcode"></div>
+                <form id="loginForm" name="loginForm" method="post" th:action="@{/login}">
+                    <div class="form-group">
+                        <div class="input-group">
+                                <span class="input-group-addon"><img alt="USER" style="width: 20px;"
+                                                                     th:src="@{/images/user.png}"
+                                                                     class="icon"/></span>
+                            <input id="login_form_id" class="form-control" type="text" name="username"
+                                   placeholder="用户名" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-group">
+                                <span class="input-group-addon"><img alt="PASSWORD" style="width: 20px;"
+                                                                     th:src="@{/images/password.png}"
+                                                                     class="icon"/></span>
+                            <input id="login_form_pass" class="form-control" type="password" name="password"
+                                   placeholder="密码" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <p style="color: red" th:if="${param.error}">用户名或密码错误</p>
+                    <p style="color: red" th:if="${param.lock}">用户已锁定</p>
+                    <div class="form-group">
+                        <button id="btn" type="button" class="btn btn-primary form-control"
+                                style="background-color:#1890ff;border-color: #1890ff;height: 40px;">立即登录
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+            <div class="footer_container"><span th:text="${recordNumber}"></span><br>
+                <a target="_blank" href="https://beian.miit.gov.cn">信息产业部备案管理系统</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

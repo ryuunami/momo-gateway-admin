@@ -1,0 +1,14 @@
+spring:
+  data:
+    redis:
+      password: ${gateway-config.redis.password}
+      host: ${gateway-config.redis.host}
+      port: ${gateway-config.redis.port}
+      database: ${gateway-config.redis.database}
+      repositories:
+        enabled: true
+      stream:
+        name: ${gateway-config.redis.stream.name}
+        group: ${gateway-config.redis.stream.group}
+        consumer: ${gateway-config.redis.stream.consumer}
+        poll-timeout-second: ${gateway-config.redis.stream.poll-timeout-second}

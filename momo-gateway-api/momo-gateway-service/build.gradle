@@ -1,0 +1,27 @@
+description 'MOMO Gateway'
+
+dependencies {
+    implementation(project(':momo-common')){
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-web'
+    }
+    implementation 'org.springframework.cloud:spring-cloud-gateway-server-webflux'
+    implementation 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis-reactive'
+    implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation libraries.'r2dbc-mysql'
+    implementation libraries.'fastjson2'
+    implementation libraries.'json-path'
+    implementation libraries.'springdoc-openapi-starter-webflux-ui'
+    implementation libraries.'mapstruct'
+    annotationProcessor libraries.'mapstruct-processor'
+    annotationProcessor libraries.'lombok-mapstruct-binding'
+
+    // Spring Boot 4 测试依赖
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Spring Boot 4 需要显式添加WebFlux测试启动器
+    testImplementation 'org.springframework.boot:spring-boot-starter-webflux-test'
+}

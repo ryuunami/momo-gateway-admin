@@ -1,0 +1,14 @@
+spring:
+  data:
+    redis:
+      password: ${gateway-config.redis.password}
+      cluster:
+        nodes: ${gateway-config.redis.cluster.nodes}
+        max-redirects: ${gateway-config.redis.cluster.max-redirects}
+      repositories:
+        enabled: true
+      stream:
+        name: ${gateway-config.redis.stream.name}
+        group: ${gateway-config.redis.stream.group}
+        consumer: ${gateway-config.redis.stream.consumer}
+        poll-timeout-second: ${gateway-config.redis.stream.poll-timeout-second}

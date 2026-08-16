@@ -1,0 +1,37 @@
+gateway-config:
+  gateway:
+  swagger:
+    enable: ${SWAGGER_ENABLE:true}
+    token-url: ${SWAGGER_TOKEN_URL:http://192.168.1.40:8888/auth/oauth/token}
+  db:
+    type: ${DB_TYPE:mysql}
+    host: ${DB_HOST:8.140.231.75}
+    port: ${DB_PORT:53666}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:Ryuunami080913}
+    database: ${DB_ATABASE:momo-gateway}
+    params: ${DB_PARAMS:useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai}
+    initial-size: ${DB_INITIAL_SIZE:20}
+    max-size: ${DB_MAX_SIZE:50}
+    max-idle-time: ${DB_MAX_IDLE_TIME:5m}
+    max-life-time: ${DB_MAX_LIFE_TIME:15m}
+  redis:
+    mode: ${REDIS_MODE:standalone}
+    password: ${REDIS_PASSWORD:Ryuunami080913}
+    host: ${REDIS_HOST:8.140.231.75}
+    port: ${REDIS_PORT:59736}
+    database: ${REDIS_DATABASE:0}
+    cluster:
+      nodes: ${REDIS_CLUSTER_NODES:8.140.231.75:7000,8.140.231.75:7001,8.140.231.75:7002}
+      max-redirects: ${REDIS_CLUSTER_MAX_REDIRECTS:5}
+    stream:
+      name: ${REDIS_STREAM_NAME:gatewayStream}
+      group: ${REDIS_STREAM_GROUP:gatewayGroup}
+      consumer: ${REDIS_STREAM_CONSUMER:gateway-consumer}
+      poll-timeout-second: ${REDIS_STREAM_POLL_TIMEOUT_SECOND:1}
+  http:
+    connect-timeout: ${HTTP_CONNECT_TIMEOUT:10000}
+    response-timeout: ${HTTP_RESPONSE_TIMEOUT:60000}
+spring:
+  application:
+    name: momo-gateway
