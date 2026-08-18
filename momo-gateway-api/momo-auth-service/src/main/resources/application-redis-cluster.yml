@@ -1,9 +1,9 @@
 spring:
   data:
     redis:
-      password: ${oauth-config.redis.password}
+      password: ${auth-config.redis.password}
       cluster:
-        nodes: ${oauth-config.redis.cluster.nodes}
-        max-redirects: ${oauth-config.redis.cluster.max-redirects}
+        nodes: ${auth-config.redis.cluster.nodes}
+        max-redirects: ${auth-config.redis.cluster.max-redirects}
       repositories:
         enabled: true

@@ -1,4 +1,4 @@
-oauth-config:
+auth-config:
   redis:
     mode: ${REDIS_MODE:standalone}
     password: ${REDIS_PASSWORD:Ryuunami080913}

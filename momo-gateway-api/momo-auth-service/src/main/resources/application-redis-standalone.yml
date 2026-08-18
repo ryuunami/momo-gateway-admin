@@ -1,9 +1,9 @@
 spring:
   data:
     redis:
-      password: ${oauth-config.redis.password}
-      host: ${oauth-config.redis.host}
-      port: ${oauth-config.redis.port}
-      database: ${oauth-config.redis.database}
+      password: ${auth-config.redis.password}
+      host: ${auth-config.redis.host}
+      port: ${auth-config.redis.port}
+      database: ${auth-config.redis.database}
       repositories:
         enabled: true

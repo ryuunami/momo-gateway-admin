@@ -15,23 +15,23 @@ logging:
 #    org.springframework.boot.autoconfigure: DEBUG
 spring:
   config:
-    import: classpath:application-redis-${oauth-config.redis.mode}.yml
+    import: classpath:application-redis-${auth-config.redis.mode}.yml
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    driver-class-name: ${oauth-config.db.driver}
-    url: jdbc:${oauth-config.db.type}://${oauth-config.db.host}:${oauth-config.db.port}/${oauth-config.db.database}?${oauth-config.db.params}
-    username: ${oauth-config.db.username}
-    password: ${oauth-config.db.password}
+    driver-class-name: ${auth-config.db.driver}
+    url: jdbc:${auth-config.db.type}://${auth-config.db.host}:${auth-config.db.port}/${auth-config.db.database}?${auth-config.db.params}
+    username: ${auth-config.db.username}
+    password: ${auth-config.db.password}
     hikari:
-      minimum-idle: ${oauth-config.db.minimum-idle}
-      maximum-pool-size: ${oauth-config.db.maximum-pool-size}
-      idle-timeout: ${oauth-config.db.idle-timeout}
+      minimum-idle: ${auth-config.db.minimum-idle}
+      maximum-pool-size: ${auth-config.db.maximum-pool-size}
+      idle-timeout: ${auth-config.db.idle-timeout}
       auto-commit: true
-      max-lifetime: ${oauth-config.db.max-lifetime}
-      connection-timeout: ${oauth-config.db.connection-timeout}
+      max-lifetime: ${auth-config.db.max-lifetime}
+      connection-timeout: ${auth-config.db.connection-timeout}
       connection-test-query: SELECT 1
   jpa:
-    database-platform: ${oauth-config.db.dialect}
+    database-platform: ${auth-config.db.dialect}
     show-sql: true
     hibernate:
       ddl-auto: none

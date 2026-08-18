@@ -178,11 +178,11 @@ public class SecurityConfiguration {
         // keytool -list -rfc --keystore ym_oauth2.jks | openssl x509 -inform pem -pubkey
         ClassPathResource resource = new ClassPathResource("oauth2.jks");
         KeyStore jks = KeyStore.getInstance("jks");
-        String pass = "oauth2";
+        String pass = "ym_pass";
         char[] pem = pass.toCharArray();
         jks.load(resource.getInputStream(), pem);
 
-        RSAKey rsaKey = RSAKey.load(jks, "oauth2", pem);
+        RSAKey rsaKey = RSAKey.load(jks, "ym_alias", pem);
 
         JWKSet jwkSet = new JWKSet(rsaKey);
         return new ImmutableJWKSet<>(jwkSet);
@@ -243,7 +243,7 @@ public class SecurityConfiguration {
                 context.getClaims().claims((claims) -> {
                     claims.put("id", userinfo.getUserId());
                     claims.put("realName", userinfo.getRealName());
-                    claims.put("organ", userinfo.getOrgan());
+                    claims.put("org", userinfo.getOrgan());
                 });
             }
 //            if (OidcParameterNames.ID_TOKEN.equals(context.getTokenType().getValue())) {

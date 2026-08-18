@@ -16,4 +16,5 @@ dependencies {
     implementation libraries.'querydsl-jpa'
     implementation libraries.'fastjson2'
     implementation libraries.'httpclient5'
+    runtimeOnly libraries.'mysql-connector-j'
 }
