@@ -1,0 +1,9 @@
+spring:
+  data:
+    redis:
+      password: ${oauth-config.redis.password}
+      cluster:
+        nodes: ${oauth-config.redis.cluster.nodes}
+        max-redirects: ${oauth-config.redis.cluster.max-redirects}
+      repositories:
+        enabled: true

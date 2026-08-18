@@ -3,10 +3,6 @@ server:
   servlet:
     context-path: /auth
 auth:
-  redis:
-    server: ${oauth-config.redis.server}
-    password: ${oauth-config.redis.password}
-    database: ${oauth-config.redis.database}
   login-title: 基础平台身份认证系统
   login-tab-title: 基础平台身份认证系统
   record-number: 网站备案号：1XXXXXXXXXXX
@@ -18,6 +14,8 @@ logging:
     org.springframework.security.oauth2: DEBUG
 #    org.springframework.boot.autoconfigure: DEBUG
 spring:
+  config:
+    import: classpath:application-redis-${oauth-config.redis.mode}.yml
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     driver-class-name: ${oauth-config.db.driver}
