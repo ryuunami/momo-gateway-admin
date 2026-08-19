@@ -12,4 +12,5 @@ public interface RoleExecutor {
 
     List<RoleEntity> queryRolesByUserId(String userId);
 
+    List<RoleEntity> queryRolesByUserIdAndClientId(String userId, String clientId);
 }

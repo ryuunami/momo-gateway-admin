@@ -12,11 +12,13 @@ import com.github.ryuunami.momo.model.repository.ResourceRepository;
 import com.github.ryuunami.momo.model.repository.RoleRepository;
 import com.github.ryuunami.momo.model.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 用户信息服务
@@ -38,6 +40,7 @@ public class UserInfoServiceImpl implements UserInfoService {
                 .orElseThrow(() -> new UsernameNotFoundException("未找到用户信息"));
         OrganizationEntity organ = organizationRepository.findById(user.getOrgId())
                 .orElseThrow(() -> new UsernameNotFoundException("未找到用户机构信息"));
+        List<RoleEntity> roles = roleRepository.queryRolesByUserId(user.getUserId());
         OrganInfo organInfo = OrganInfo.builder()
                 .organId(organ.getOrgId())
                 .organCode(organ.getOrgCode())
@@ -54,13 +57,19 @@ public class UserInfoServiceImpl implements UserInfoService {
                 .accountNonExpired(true)
                 .accountNonLocked(true)
                 .credentialsNonExpired(true)
-                .authorities(Collections.emptySet())
+                .authorities(roles.stream().map(role ->
+                        new SimpleGrantedAuthority(role.getRoleCode())).collect(Collectors.toSet()))
                 .build();
     }
 
     @Override
     public List<RoleEntity> getRolesByUserId(String userId) {
         return roleRepository.queryRolesByUserId(userId);
+    }
+
+    @Override
+    public List<RoleEntity> getRolesByUserIdAndClientId(String userId, String clientId) {
+        return roleRepository.queryRolesByUserIdAndClientId(userId, clientId);
     }
 
     @Override

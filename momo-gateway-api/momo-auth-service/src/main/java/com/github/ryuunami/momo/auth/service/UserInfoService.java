@@ -20,6 +20,8 @@ public interface UserInfoService {
 
     List<RoleEntity> getRolesByUserId(String userId);
 
+    List<RoleEntity> getRolesByUserIdAndClientId(String userId, String clientId);
+
     List<ResourceEntity> getResourcesByRoleIds(List<String> roleIds, String clientId);
 
     List<RoleEntity> getRolesByRoleCodeIn(List<String> roleCodes);

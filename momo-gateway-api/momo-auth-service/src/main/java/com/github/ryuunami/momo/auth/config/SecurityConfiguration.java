@@ -1,5 +1,8 @@
 package com.github.ryuunami.momo.auth.config;
 
+import org.springframework.security.core.GrantedAuthority;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.github.ryuunami.momo.auth.config.provide.OAuth2ConfigurerUtils;
 import com.github.ryuunami.momo.auth.config.provide.password.CustomUsernamePasswordAuthenticationConverter;
 import com.github.ryuunami.momo.auth.config.provide.password.CustomUsernamePasswordAuthenticationProvider;
@@ -29,10 +32,13 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.security.jackson.SecurityJacksonModules;
 import org.springframework.security.oauth2.core.oidc.OidcUserInfo;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
@@ -48,10 +54,7 @@ import org.springframework.security.web.authentication.LoginUrlAuthenticationEnt
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import java.security.KeyStore;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -137,19 +140,31 @@ public class SecurityConfiguration {
         return new JdbcRegisteredClientRepository(jdbcTemplate);
     }
 
-//    /**
-//     * 令牌的发放记录
-//     *
-//     * @param jdbcTemplate               操作数据库
-//     * @param registeredClientRepository 客户端仓库
-//     * @return 授权服务
-//     */
-//    @Bean
-//    public OAuth2AuthorizationService auth2AuthorizationService(
-//            JdbcTemplate jdbcTemplate,
-//            RegisteredClientRepository registeredClientRepository) {
-//        return new JdbcOAuth2AuthorizationService(jdbcTemplate, registeredClientRepository);
-//    }
+    /**
+     * 令牌的发放记录（持久化到 Redis，按 Refresh Token 的 TTL 自动过期）
+     *
+     * @param redisTemplate Redis 操作模板
+     * @return 授权服务
+     */
+    @Bean
+    public OAuth2AuthorizationService auth2AuthorizationService(
+            StringRedisTemplate redisTemplate,
+            RegisteredClientRepository registeredClientRepository) {
+        ClassLoader classLoader = SecurityConfiguration.class.getClassLoader();
+        BasicPolymorphicTypeValidator.Builder typeValidatorBuilder = BasicPolymorphicTypeValidator.builder()
+                .allowIfBaseType(Object.class)
+                .allowIfSubType("com.github.ryuunami.momo")
+                .allowIfSubType("org.springframework.security")
+                .allowIfSubType("java.util")
+                .allowIfSubType("java.lang")
+                .allowIfSubType("java.time");
+
+        JsonMapper jsonMapper = JsonMapper.builder()
+                .addModules(SecurityJacksonModules.getModules(classLoader, typeValidatorBuilder))
+                .build();
+
+        return new RedisOAuth2AuthorizationService(redisTemplate, registeredClientRepository, jsonMapper);
+    }
 
 //    /**
 //     * 把资源拥有者授权确认操作保存到数据库
@@ -228,22 +243,22 @@ public class SecurityConfiguration {
     public OAuth2TokenCustomizer<JwtEncodingContext> tokenCustomizer() {
         return (context) -> {
             Authentication principal = context.getPrincipal();
-            Set<String> authorizedScopes = context.getAuthorizedScopes();
             // 取得用户、机构、权限信息
 
             if (OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
 
                 UserInfo userinfo = (UserInfo) principal.getPrincipal();
-                List<RoleEntity> roles = ((CustomUserDetailsService) userDetailsService)
-                        .getRolesByUserId(userinfo.getUserId());
-                userinfo.setAuthorities(roles.stream().map(
-                        v -> new SimpleGrantedAuthority(v.getRoleCode())).collect(Collectors.toSet()));
-
+                // 提取用户的权限集合（GrantedAuthority 转换为 String 列表）
+                Set<String> authorities = userinfo == null ? Collections.emptySet() :
+                        userinfo.getAuthorities().stream()
+                                .map(GrantedAuthority::getAuthority)
+                                .collect(Collectors.toSet());
                 // 如果scope中有authority，则带上权限信息，如果scope中有role，则带上角色信息
                 context.getClaims().claims((claims) -> {
                     claims.put("id", userinfo.getUserId());
                     claims.put("realName", userinfo.getRealName());
                     claims.put("org", userinfo.getOrgan());
+                    claims.put("authorities", authorities);
                 });
             }
 //            if (OidcParameterNames.ID_TOKEN.equals(context.getTokenType().getValue())) {
