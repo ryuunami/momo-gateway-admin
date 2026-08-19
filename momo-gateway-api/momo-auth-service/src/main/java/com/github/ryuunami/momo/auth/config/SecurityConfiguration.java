@@ -1,6 +1,15 @@
 package com.github.ryuunami.momo.auth.config;
 
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.github.ryuunami.momo.auth.config.provide.OAuth2ConfigurerUtils;
@@ -53,6 +62,7 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
+import java.net.URI;
 import java.security.KeyStore;
 import java.util.*;
 import java.util.function.Function;
@@ -116,12 +126,49 @@ public class SecurityConfiguration {
         return http.build();
     }
 
+    /**
+     * 系统管理 REST API 资源服务器过滤器链
+     */
     @Bean
     @Order(2)
+    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http)
+            throws Exception {
+        http.securityMatcher("/api/**")
+                .authorizeHttpRequests((authorize) -> authorize
+                        .requestMatchers("/api/public/**").permitAll()
+                        .anyRequest().authenticated()
+                )
+                .oauth2ResourceServer((oauth2) -> oauth2
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+                        .authenticationEntryPoint(apiAuthenticationEntryPoint())
+                        .accessDeniedHandler(CustomAccessDeniedHandler())
+                )
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable());
+
+        return http.build();
+    }
+
+    @Bean
+    @Order(3)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http)
             throws Exception {
         http.authorizeHttpRequests((authorize) -> authorize
-                        .requestMatchers("/login", "/error", "/**/*.js", "/**/*.css", "/**/*.html", "/**/*.png", "/**/*.jpg", "/**/*.ico")
+                        .requestMatchers(
+                                "/login",
+                                "/error",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/swagger-resources/**",
+                                "/webjars/**",
+                                "/**/*.js",
+                                "/**/*.css",
+                                "/**/*.html",
+                                "/**/*.png",
+                                "/**/*.jpg",
+                                "/**/*.ico"
+                        )
                         .permitAll()
                         .anyRequest().authenticated()
                 )
@@ -133,6 +180,43 @@ public class SecurityConfiguration {
                 });
         http.exceptionHandling(ex -> ex.accessDeniedHandler(CustomAccessDeniedHandler()));
         return http.build();
+    }
+
+    /**
+     * 自定义 JWT 权限转换器，提取 authorities 声明中的权限集合
+     */
+    @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        // 设置从哪个 claim 提取权限信息（对应 tokenCustomizer 中放入的 authorities）
+        grantedAuthoritiesConverter.setAuthoritiesClaimName("authorities");
+        // 权限不加默认的 SCOPE_ 前缀
+        grantedAuthoritiesConverter.setAuthorityPrefix("");
+
+        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
+        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
+        return jwtAuthenticationConverter;
+    }
+
+    /**
+     * API 认证失败（401 / 未携带有效Token）响应入口点
+     */
+    @Bean
+    public AuthenticationEntryPoint apiAuthenticationEntryPoint() {
+        ObjectMapper objectMapper = new ObjectMapper();
+        return (request, response, authException) -> {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setCharacterEncoding("utf-8");
+            response.setHeader("content-type", MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+
+            ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.UNAUTHORIZED);
+            problemDetail.setTitle("权限认证错误");
+            problemDetail.setDetail(authException.getMessage() != null ? authException.getMessage() : "无效或已过期的访问令牌");
+            problemDetail.setInstance(URI.create(request.getRequestURI()));
+
+            response.getWriter().println(objectMapper.writeValueAsString(problemDetail));
+        };
     }
 
     @Bean
