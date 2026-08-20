@@ -9,7 +9,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
+
 
 /**
  * 用户表
@@ -75,7 +76,7 @@ public class UserEntity {
 
     // 密码修改时间
     @Column(name = "password_modify_time")
-    private Instant passwordModifyTime;
+    private LocalDateTime passwordModifyTime;
 
     // 是否启用
     @Size(max = 1)
@@ -84,11 +85,11 @@ public class UserEntity {
 
     // 创建时间
     @Column(name = "create_time")
-    private Instant createTime;
+    private LocalDateTime createTime;
 
     // 更新时间
     @Column(name = "update_time")
-    private Instant updateTime;
+    private LocalDateTime updateTime;
 
     // 操作人
     @Size(max = 50)

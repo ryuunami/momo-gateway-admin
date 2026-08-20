@@ -9,7 +9,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
+
 
 /**
  * 角色表
@@ -59,11 +60,11 @@ public class RoleEntity {
 
     // 创建时间
     @Column(name = "create_time")
-    private Instant createTime;
+    private LocalDateTime createTime;
 
     // 更新时间
     @Column(name = "update_time")
-    private Instant updateTime;
+    private LocalDateTime updateTime;
 
     // 操作人
     @Size(max = 50)

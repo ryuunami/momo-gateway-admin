@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 /**
  * 客户端管理表
@@ -103,10 +103,10 @@ public class ClientManageEntity {
 
     // 创建时间
     @Column(name = "create_time")
-    private Instant createTime;
+    private LocalDateTime createTime;
 
     // 更新时间
     @Column(name = "update_time")
-    private Instant updateTime;
+    private LocalDateTime updateTime;
 
 }
