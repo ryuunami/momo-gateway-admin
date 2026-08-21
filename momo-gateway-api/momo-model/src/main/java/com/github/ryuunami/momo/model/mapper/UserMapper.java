@@ -3,6 +3,8 @@ package com.github.ryuunami.momo.model.mapper;
 import com.github.ryuunami.momo.model.entity.UserEntity;
 import com.github.ryuunami.momo.model.vo.UserVo;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
@@ -19,6 +21,12 @@ public interface UserMapper {
     UserVo toVO(UserEntity entity);
 
     UserEntity toEntity(UserVo vo);
+
+    @Mapping(target = "userId", ignore = true)
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "passwordModifyTime", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    void updateEntity(UserVo vo, @MappingTarget UserEntity entity);
 
     List<UserVo> toVOList(List<UserEntity> entityList);
 

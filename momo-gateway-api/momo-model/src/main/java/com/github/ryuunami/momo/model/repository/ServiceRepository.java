@@ -10,4 +10,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ServiceRepository
         extends JpaRepository<ServiceEntity, String>,
         ServiceExecutor {
+
+    boolean existsByServiceName(String serviceName);
+
+    boolean existsByServiceNameAndServiceIdNot(String serviceName, String serviceId);
+
 }

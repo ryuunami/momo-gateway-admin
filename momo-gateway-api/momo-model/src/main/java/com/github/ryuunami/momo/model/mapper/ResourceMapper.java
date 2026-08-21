@@ -3,6 +3,8 @@ package com.github.ryuunami.momo.model.mapper;
 import com.github.ryuunami.momo.model.entity.ResourceEntity;
 import com.github.ryuunami.momo.model.vo.ResourceVo;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
@@ -19,6 +21,10 @@ public interface ResourceMapper {
     ResourceVo toVO(ResourceEntity entity);
 
     ResourceEntity toEntity(ResourceVo vo);
+
+    @Mapping(target = "resourceId", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    void updateEntity(ResourceVo vo, @MappingTarget ResourceEntity entity);
 
     List<ResourceVo> toVOList(List<ResourceEntity> entityList);
 

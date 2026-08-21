@@ -3,6 +3,8 @@ package com.github.ryuunami.momo.model.mapper;
 import com.github.ryuunami.momo.model.entity.ClientManageEntity;
 import com.github.ryuunami.momo.model.vo.ClientManageVo;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
@@ -19,6 +21,10 @@ public interface ClientManageMapper {
     ClientManageVo toVO(ClientManageEntity entity);
 
     ClientManageEntity toEntity(ClientManageVo vo);
+
+    @Mapping(target = "clientManageId", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    void updateEntity(ClientManageVo vo, @MappingTarget ClientManageEntity entity);
 
     List<ClientManageVo> toVOList(List<ClientManageEntity> entityList);
 

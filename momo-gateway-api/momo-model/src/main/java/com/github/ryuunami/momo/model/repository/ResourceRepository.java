@@ -10,4 +10,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ResourceRepository
         extends JpaRepository<ResourceEntity, String>,
         ResourceExecutor {
+
+    boolean existsByParentId(String parentId);
+
+    boolean existsByClientIdAndResourceName(String clientId, String resourceName);
+
+    boolean existsByClientIdAndResourceNameAndResourceIdNot(String clientId, String resourceName, String resourceId);
+
+    java.util.List<ResourceEntity> findByClientId(String clientId);
+
 }

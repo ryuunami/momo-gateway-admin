@@ -16,5 +16,8 @@ public interface RoleRepository
 
     List<RoleEntity> findByRoleCodeIn(Collection<String> roleCodes);
 
+    boolean existsByRoleCode(String roleCode);
+
+    boolean existsByRoleCodeAndRoleIdNot(String roleCode, String roleId);
 
 }

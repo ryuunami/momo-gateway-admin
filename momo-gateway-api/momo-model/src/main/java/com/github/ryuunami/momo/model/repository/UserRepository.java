@@ -12,7 +12,13 @@ import java.util.Optional;
 public interface UserRepository
         extends JpaRepository<UserEntity, String>,
         UserExecutor {
+
     Optional<UserEntity> findFirstByLoginId(String loginId);
 
+    boolean existsByOrgId(String orgId);
+
+    boolean existsByLoginId(String loginId);
+
+    boolean existsByLoginIdAndUserIdNot(String loginId, String userId);
 
 }

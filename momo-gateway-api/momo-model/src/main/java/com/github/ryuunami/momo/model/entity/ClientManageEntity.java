@@ -1,13 +1,13 @@
 package com.github.ryuunami.momo.model.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Table(name = "mo_client_manage")
+@EntityListeners(AuditingEntityListener.class)
 public class ClientManageEntity {
     // 客户端管理ID
     @Id
@@ -102,10 +103,12 @@ public class ClientManageEntity {
     private Integer refreshTokenValidity;
 
     // 创建时间
+    @CreatedDate
     @Column(name = "create_time")
     private LocalDateTime createTime;
 
     // 更新时间
+    @LastModifiedDate
     @Column(name = "update_time")
     private LocalDateTime updateTime;
 

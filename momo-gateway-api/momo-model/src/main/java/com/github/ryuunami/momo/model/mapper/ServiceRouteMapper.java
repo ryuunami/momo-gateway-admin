@@ -3,6 +3,8 @@ package com.github.ryuunami.momo.model.mapper;
 import com.github.ryuunami.momo.model.entity.ServiceRouteEntity;
 import com.github.ryuunami.momo.model.vo.ServiceRouteVo;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
@@ -19,6 +21,10 @@ public interface ServiceRouteMapper {
     ServiceRouteVo toVO(ServiceRouteEntity entity);
 
     ServiceRouteEntity toEntity(ServiceRouteVo vo);
+
+    @Mapping(target = "serviceRouteId", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    void updateEntity(ServiceRouteVo vo, @MappingTarget ServiceRouteEntity entity);
 
     List<ServiceRouteVo> toVOList(List<ServiceRouteEntity> entityList);
 
