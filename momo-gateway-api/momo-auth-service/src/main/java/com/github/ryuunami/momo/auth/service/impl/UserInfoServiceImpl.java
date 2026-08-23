@@ -1,6 +1,6 @@
 package com.github.ryuunami.momo.auth.service.impl;
 
-import com.github.ryuunami.momo.auth.model.OrganInfo;
+import com.github.ryuunami.momo.auth.model.OrgInfo;
 import com.github.ryuunami.momo.auth.model.UserInfo;
 import com.github.ryuunami.momo.auth.service.UserInfoService;
 import com.github.ryuunami.momo.model.entity.OrganizationEntity;
@@ -41,17 +41,17 @@ public class UserInfoServiceImpl implements UserInfoService {
         OrganizationEntity organ = organizationRepository.findById(user.getOrgId())
                 .orElseThrow(() -> new UsernameNotFoundException("未找到用户机构信息"));
         List<RoleEntity> roles = roleRepository.queryRolesByUserId(user.getUserId());
-        OrganInfo organInfo = OrganInfo.builder()
-                .organId(organ.getOrgId())
-                .organCode(organ.getOrgCode())
-                .organName(organ.getOrgName())
-                .organKind(organ.getOrgKind())
+        OrgInfo orgInfo = OrgInfo.builder()
+                .orgId(organ.getOrgId())
+                .orgCode(organ.getOrgCode())
+                .orgName(organ.getOrgName())
+                .orgKind(organ.getOrgKind())
                 .build();
         return UserInfo.builder()
                 .userId(user.getUserId())
                 .username(user.getLoginId())
                 .realName(user.getUserName())
-                .organ(organInfo)
+                .org(orgInfo)
                 .password(user.getPassword())
                 .enabled("1".equals(user.getEnable()))
                 .accountNonExpired(true)

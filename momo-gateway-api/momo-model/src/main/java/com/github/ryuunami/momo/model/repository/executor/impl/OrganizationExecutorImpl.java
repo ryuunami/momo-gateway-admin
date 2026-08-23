@@ -64,7 +64,21 @@ public class OrganizationExecutorImpl implements OrganizationExecutor {
                 .offset(search.getOffset())
                 .limit(search.getSize())
                 .fetch();
-
+//        List<OrganizationVo> voList = jpaQueryFactory.select(Projections.bean(
+//                OrganizationVo.class,
+//                organization.orgId,
+//                organization.orgName,
+//                organization.orgCode,
+//                organization.orgType,
+//                organization.orgKind,
+//                organization.parentId,
+//                organization.parentUnit,
+//                organization.sortOrder
+//        )).from(organization).where(where)
+//                .orderBy(organization.sortOrder.asc().nullsLast(), organization.createTime.desc().nullsLast())
+//                .offset(search.getOffset())
+//                .limit(search.getSize())
+//                .fetch();
         List<OrganizationVo> voList = OrganizationMapper.INSTANCE.toVOList(entities);
         return PageHelper.of(voList, search.getNumber(), search.getSize(), totalElements);
     }

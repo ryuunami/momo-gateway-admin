@@ -42,3 +42,11 @@ spring:
   threads:
     virtual:
       enabled: true
+springdoc:
+  swagger-ui:
+    oauth:
+      client-id: sys
+      client-secret: sys
+    path: /swagger-ui.html
+    enabled: true
+  token-url: ${auth-config.swagger.token-url}

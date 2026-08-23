@@ -22,7 +22,7 @@ import java.util.Set;
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 public class UserInfo implements UserDetails {
     private String userId;
-    private OrganInfo organ;
+    private OrgInfo org;
     private String username;
     private String realName;
     private String password;

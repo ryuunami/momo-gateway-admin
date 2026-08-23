@@ -23,6 +23,8 @@ auth-config:
     connection-timeout: ${DB_CONN_TIMEOUT:300000}
     idle-timeout: ${DB_IDLE_TIMEOUT:18000}
     max-lifetime: ${DB_MAX_LIFETIME:1800000}
+  swagger:
+    token-url: ${SWAGGER_TOKEN_URL:http://127.0.0.1:30100/auth/oauth2/token}
 spring:
   application:
     name: momo-auth

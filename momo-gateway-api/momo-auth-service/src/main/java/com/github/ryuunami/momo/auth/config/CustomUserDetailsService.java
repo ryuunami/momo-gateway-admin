@@ -110,16 +110,16 @@ public class CustomUserDetailsService implements UserDetailsService {
      * @apiNote 这里处理下返回信息
      * 增加UserInfo详细信息
      * 1、角色信息（判断claim中是否存在，存在则直接用code取得），ID，代码、名称，ID不返回
-     * 2、权限信息（判断claim中是否存在，存在则直接用code取得），ID，代码、名称，ID不返回
-     * 3、资源信息（可访问的资源信息，使用权限ID取得），菜单资源、许可访问资源（考虑是否在score中配置） score：userinfo.menu，userinfo.permission
+     * 2、资源信息（可访问的资源信息，使用权限ID取得），菜单资源、许可访问资源（考虑是否在score中配置） score：userinfo.menu，userinfo.permission
      * @since 2023/10/10 8:45
      */
     public OidcUserInfo buildUserInfo(Map<String, Object> claimMap) {
+        Object org = claimMap.get("org");
         OidcUserInfo.Builder claim = OidcUserInfo.builder()
                 .claim("userId", claimMap.get("id"))
                 .claim("userName", claimMap.get("realName"))
                 .claim("loginId", claimMap.get("sub"))
-                .claim("organ", claimMap.get("organ"));
+                .claim("org", org);
         // 判断score中是否有token.role，有则直接用，没有则取得
         List<String> scope;
         if (claimMap.get("scope") instanceof ArrayList) {

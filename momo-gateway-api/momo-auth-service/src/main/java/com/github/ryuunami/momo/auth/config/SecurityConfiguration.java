@@ -13,6 +13,7 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.github.ryuunami.momo.auth.config.provide.OAuth2ConfigurerUtils;
+import com.github.ryuunami.momo.auth.config.provide.StatelessOidcUserInfoAuthenticationProvider;
 import com.github.ryuunami.momo.auth.config.provide.password.CustomUsernamePasswordAuthenticationConverter;
 import com.github.ryuunami.momo.auth.config.provide.password.CustomUsernamePasswordAuthenticationProvider;
 import com.github.ryuunami.momo.auth.model.UserInfo;
@@ -110,7 +111,10 @@ public class SecurityConfiguration {
                                 passwordEncoder()))
                         .errorResponseHandler(authenticationFailureHandler())
                 )
-                .oidc(oidc -> oidc.userInfoEndpoint(userInfo -> userInfo.userInfoMapper(userInfoMapper))
+                .oidc(oidc -> oidc.userInfoEndpoint(userInfo -> userInfo
+                        .userInfoMapper(userInfoMapper)
+                        .authenticationProvider(new StatelessOidcUserInfoAuthenticationProvider(userInfoMapper))
+                )
                         .clientRegistrationEndpoint(clientRegistrationEndpoint -> { // 客户端读取、注册端点
                         }));
         http.securityMatcher(endpointsMatcher)
@@ -341,7 +345,7 @@ public class SecurityConfiguration {
                 context.getClaims().claims((claims) -> {
                     claims.put("id", userinfo.getUserId());
                     claims.put("realName", userinfo.getRealName());
-                    claims.put("org", userinfo.getOrgan());
+                    claims.put("org", userinfo.getOrg());
                     claims.put("authorities", authorities);
                 });
             }

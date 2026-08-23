@@ -11,6 +11,7 @@ import com.github.ryuunami.momo.model.vo.RoleVo;
 import com.github.ryuunami.momo.model.vo.search.RolePageSearch;
 import com.github.ryuunami.momo.model.vo.search.RoleSearch;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.Projections;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.web.PagedModel;
@@ -121,7 +122,7 @@ public class RoleExecutorImpl implements RoleExecutor {
     public List<RoleTidyVo> queryAllRoleTidy() {
         QRoleEntity role = QRoleEntity.roleEntity;
         return jpaQueryFactory
-                .select(com.querydsl.core.types.Projections.constructor(
+                .select(Projections.constructor(
                         RoleTidyVo.class,
                         role.roleId,
                         role.roleCode,
@@ -137,7 +138,7 @@ public class RoleExecutorImpl implements RoleExecutor {
         QUserRoleEntity userRole = QUserRoleEntity.userRoleEntity;
         QRoleEntity role = QRoleEntity.roleEntity;
         return jpaQueryFactory
-                .select(com.querydsl.core.types.Projections.constructor(
+                .select(Projections.constructor(
                         RoleTidyVo.class,
                         role.roleId,
                         role.roleCode,
