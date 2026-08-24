@@ -12,12 +12,12 @@ import type {
 import { authRequestClient } from '../request';
 
 enum Api {
-  OrgRoot = '/api/org',
-  OrgById = '/api/org/{id}',
-  OrgPage = '/api/org/page',
-  OrgList = '/api/org/list',
-  OrgTree = '/api/org/tree',
-  OrgAsyncTree = '/api/org/async/tree/{id}',
+  OrgRoot = '/oauth/api/org',
+  OrgById = '/oauth/api/org/{id}',
+  OrgPage = '/oauth/api/org/page',
+  OrgList = '/oauth/api/org/list',
+  OrgTree = '/oauth/api/org/tree',
+  OrgAsyncTree = '/oauth/api/org/async/tree/{id}',
 }
 
 /**

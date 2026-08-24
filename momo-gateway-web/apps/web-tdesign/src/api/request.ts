@@ -52,8 +52,11 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   async function doRefreshToken() {
     const accessStore = useAccessStore();
     const resp = await refreshTokenApi();
-    const newToken = resp.data;
+    const newToken = resp.access_token;
     accessStore.setAccessToken(newToken);
+    if (resp.refresh_token) {
+      accessStore.setRefreshToken(resp.refresh_token);
+    }
     return newToken;
   }
 
@@ -106,9 +109,6 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
         } else {
           return responseData;
         }
-      } else if (status === 401) {
-        const authStore = useAuthStore();
-        authStore.logout();
       }
 
       throw Object.assign({}, response, { response });

@@ -61,6 +61,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import java.net.URI;
@@ -124,7 +126,10 @@ public class SecurityConfiguration {
                 .csrf(csrf -> csrf.ignoringRequestMatchers(endpointsMatcher))
                 .oauth2ResourceServer((oauth2) -> oauth2.jwt(withDefaults()))
                 .exceptionHandling((exceptions) -> exceptions
-                        .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login"))
+                        .defaultAuthenticationEntryPointFor(
+                                new LoginUrlAuthenticationEntryPoint("/login"),
+                                new MediaTypeRequestMatcher(MediaType.TEXT_HTML)
+                        )
                 ).with(authorizationServerConfigurer, withDefaults());
 
         return http.build();
@@ -157,6 +162,14 @@ public class SecurityConfiguration {
     @Order(3)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http)
             throws Exception {
+        // 匹配 API、AJAX、JSON 请求或带有 Authorization Header 的请求，避免被 302 重定向到登录页
+        RequestMatcher apiMatcher = new OrRequestMatcher(
+                new MediaTypeRequestMatcher(MediaType.APPLICATION_JSON),
+                new MediaTypeRequestMatcher(MediaType.APPLICATION_PROBLEM_JSON),
+                request -> request.getHeader("Authorization") != null,
+                request -> "XMLHttpRequest".equalsIgnoreCase(request.getHeader("X-Requested-With"))
+        );
+
         http.authorizeHttpRequests((authorize) -> authorize
                         .requestMatchers(
                                 "/login",
@@ -181,8 +194,11 @@ public class SecurityConfiguration {
                 .formLogin(form -> {
                     form.loginPage("/login")
                             .loginProcessingUrl("/login");
-                });
-        http.exceptionHandling(ex -> ex.accessDeniedHandler(CustomAccessDeniedHandler()));
+                })
+                .exceptionHandling(exceptions -> exceptions
+                        .defaultAuthenticationEntryPointFor(apiAuthenticationEntryPoint(), apiMatcher)
+                        .accessDeniedHandler(CustomAccessDeniedHandler())
+                );
         return http.build();
     }
 

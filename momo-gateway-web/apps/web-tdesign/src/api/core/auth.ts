@@ -1,4 +1,5 @@
 import type { AxiosRequestConfig } from 'axios';
+import { useAccessStore } from '@vben/stores';
 import { authRequestClient } from '#/api/request';
 
 export namespace AuthApi {
@@ -13,12 +14,11 @@ export namespace AuthApi {
     access_token: string;
     refresh_token: string;
     id_token: string;
+    token_type?: string;
+    expires_in?: number;
   }
 
-  export interface RefreshTokenResult {
-    data: string;
-    status: number;
-  }
+  export type RefreshTokenResult = LoginResult;
 }
 
 /**
@@ -50,9 +50,27 @@ export async function loginApi(username: string, password: string) {
  * 刷新accessToken
  */
 export async function refreshTokenApi() {
-  return authRequestClient.post<AuthApi.RefreshTokenResult>('/oauth/refresh', {
-    withCredentials: true,
-  });
+  const accessStore = useAccessStore();
+  const refreshToken = accessStore.refreshToken;
+  if (!refreshToken) {
+    throw new Error('当前无可用的 refresh_token');
+  }
+  const formData = new FormData();
+  formData.append('grant_type', 'refresh_token');
+  formData.append('refresh_token', refreshToken);
+  const finalConfig: AxiosRequestConfig = {
+    headers: {
+      Authorization: `Basic ${window.btoa('sys:sys')}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      ignoreCancelToken: true,
+    },
+    withCredentials: false,
+  };
+  return authRequestClient.post<AuthApi.RefreshTokenResult>(
+    '/oauth/oauth2/token',
+    formData,
+    finalConfig,
+  );
 }
 
 /**
