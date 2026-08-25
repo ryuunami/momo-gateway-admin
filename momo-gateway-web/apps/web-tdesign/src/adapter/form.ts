@@ -15,8 +15,10 @@ async function initSetupVbenForm() {
       // tdesign组件库默认都是 v-model:value
       baseModelPropName: 'value',
 
-      // 一些组件是 v-model:checked 或者 v-model:fileList
+      // 一些组件是 v-model:checked 或者 v-model:fileList，Api 组件为 v-model:modelValue
       modelPropNameMap: {
+        ApiSelect: 'modelValue',
+        ApiTreeSelect: 'modelValue',
         Checkbox: 'checked',
         Radio: 'checked',
         Switch: 'checked',

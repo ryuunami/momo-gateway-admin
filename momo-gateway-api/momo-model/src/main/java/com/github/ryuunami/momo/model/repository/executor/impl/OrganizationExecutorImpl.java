@@ -60,7 +60,9 @@ public class OrganizationExecutorImpl implements OrganizationExecutor {
         List<OrganizationEntity> entities = jpaQueryFactory
                 .selectFrom(organization)
                 .where(where)
-                .orderBy(organization.sortOrder.asc().nullsLast(), organization.createTime.desc().nullsLast())
+                .orderBy(organization.orgCode.asc().nullsLast(),
+                        organization.sortOrder.asc().nullsLast(),
+                        organization.createTime.desc().nullsLast())
                 .offset(search.getOffset())
                 .limit(search.getSize())
                 .fetch();
@@ -103,7 +105,7 @@ public class OrganizationExecutorImpl implements OrganizationExecutor {
         List<OrganizationEntity> entities = jpaQueryFactory
                 .selectFrom(organization)
                 .where(where)
-                .orderBy(organization.sortOrder.asc().nullsLast(), organization.createTime.desc().nullsLast())
+                .orderBy(organization.orgCode.asc(), organization.sortOrder.asc().nullsLast(), organization.createTime.desc().nullsLast())
                 .fetch();
 
         return OrganizationMapper.INSTANCE.toVOList(entities);
@@ -120,7 +122,7 @@ public class OrganizationExecutorImpl implements OrganizationExecutor {
                         organization.orgName.as("label")
                 ))
                 .from(organization)
-                .orderBy(organization.sortOrder.asc().nullsLast(), organization.createTime.desc().nullsLast())
+                .orderBy(organization.orgCode.asc().nullsLast(), organization.sortOrder.asc().nullsLast(), organization.createTime.desc().nullsLast())
                 .fetch();
     }
 
@@ -140,7 +142,7 @@ public class OrganizationExecutorImpl implements OrganizationExecutor {
         List<OrganizationEntity> entities = jpaQueryFactory
                 .selectFrom(organization)
                 .where(where)
-                .orderBy(organization.sortOrder.asc().nullsLast(), organization.createTime.desc().nullsLast())
+                .orderBy(organization.orgCode.asc(), organization.sortOrder.asc().nullsLast(), organization.createTime.desc().nullsLast())
                 .fetch();
 
         if (entities.isEmpty()) {

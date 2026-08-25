@@ -15,6 +15,7 @@ import com.github.ryuunami.momo.model.vo.search.OrganizationPageSearch;
 import com.github.ryuunami.momo.model.vo.search.OrganizationSearch;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

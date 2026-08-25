@@ -51,11 +51,12 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    */
   async function doRefreshToken() {
     const accessStore = useAccessStore();
-    const resp = await refreshTokenApi();
-    const newToken = resp.access_token;
+    const resp: any = await refreshTokenApi();
+    const newToken = resp.access_token || resp.accessToken;
     accessStore.setAccessToken(newToken);
-    if (resp.refresh_token) {
-      accessStore.setRefreshToken(resp.refresh_token);
+    const newRefreshToken = resp.refresh_token || resp.refreshToken;
+    if (newRefreshToken) {
+      accessStore.setRefreshToken(newRefreshToken);
     }
     return newToken;
   }
@@ -69,7 +70,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     fulfilled: async (config) => {
       const accessStore = useAccessStore();
 
-      if (!config.headers.Authorization) {
+      if (!config.headers.Authorization || config.__isRetryRequest) {
         config.headers.Authorization = formatToken(accessStore.accessToken);
       }
       
@@ -121,7 +122,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       client,
       doReAuthenticate,
       doRefreshToken,
-      enableRefreshToken: preferences.app.enableRefreshToken,
+      enableRefreshToken: () => preferences.app.enableRefreshToken,
       formatToken,
     }),
   );

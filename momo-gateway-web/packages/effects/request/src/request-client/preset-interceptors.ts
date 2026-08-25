@@ -54,7 +54,7 @@ export const authenticateResponseInterceptor = ({
   client: RequestClient;
   doReAuthenticate: () => Promise<void>;
   doRefreshToken: () => Promise<string>;
-  enableRefreshToken: boolean;
+  enableRefreshToken: boolean | (() => boolean);
   formatToken: (token: string) => null | string;
 }): ResponseInterceptorConfig => {
   return {
@@ -64,9 +64,12 @@ export const authenticateResponseInterceptor = ({
       if (response?.status !== 401) {
         throw error;
       }
+      const isEnabled = isFunction(enableRefreshToken)
+        ? enableRefreshToken()
+        : enableRefreshToken;
       // 判断是否启用了 refreshToken 功能
       // 如果没有启用或者已经是重试请求了，直接跳转到重新登录
-      if (!enableRefreshToken || config.__isRetryRequest) {
+      if (!isEnabled || config.__isRetryRequest) {
         await doReAuthenticate();
         throw error;
       }
@@ -93,6 +96,7 @@ export const authenticateResponseInterceptor = ({
         // 清空队列
         client.refreshTokenQueue = [];
 
+        error.config.headers.Authorization = formatToken(newToken);
         return client.request(error.config.url, { ...error.config });
       } catch (refreshError) {
         // 如果刷新 token 失败，处理错误（如强制登出或跳转登录页面）

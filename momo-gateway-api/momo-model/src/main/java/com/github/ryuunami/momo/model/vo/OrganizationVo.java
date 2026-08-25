@@ -47,7 +47,6 @@ public class OrganizationVo implements Serializable {
     @Schema(description = "树路径，用于快速检索所有子节点")
     private String treePath;
 
-    @NotBlank(message = "父机构ID不能为空")
     @Schema(description = "父机构ID")
     private String parentId;
 

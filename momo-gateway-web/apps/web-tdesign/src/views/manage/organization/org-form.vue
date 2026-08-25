@@ -41,7 +41,7 @@ interface TreeSelectNode {
   children?: TreeSelectNode[];
 }
 
-function makeTree(treeNodes: TreeListItem[]): TreeSelectNode[] {
+function makeTree(treeNodes: TreeListItem[] = []): TreeSelectNode[] {
   const nodesMap = new Map<string, TreeSelectNode>();
   treeNodes.forEach((node) => {
     nodesMap.set(node.id, { ...node, children: [] });
@@ -49,21 +49,13 @@ function makeTree(treeNodes: TreeListItem[]): TreeSelectNode[] {
   const roots: TreeSelectNode[] = [];
   treeNodes.forEach((node) => {
     const current = nodesMap.get(node.id)!;
-    if (node.pid && nodesMap.has(node.pid)) {
+    if (node.pid && node.pid !== '0' && nodesMap.has(node.pid)) {
       nodesMap.get(node.pid)!.children!.push(current);
     } else {
       roots.push(current);
     }
   });
   return roots;
-}
-
-async function getOrgTree() {
-  const data = await organizationTree();
-  if (data && data.content && data.content.length > 0) {
-    return makeTree(data.content);
-  }
-  return [];
 }
 
 const [Modal, modalApi] = useVbenModal<OrgModalData>({
@@ -131,7 +123,10 @@ const [Form, formApi] = useVbenForm({
       component: 'ApiTreeSelect',
       componentProps: {
         class: 'w-full',
-        api: getOrgTree,
+        api: organizationTree,
+        afterFetch: (res: any) => {
+          return makeTree(res?.content || []);
+        },
         labelField: 'label',
         valueField: 'id',
         childrenField: 'children',

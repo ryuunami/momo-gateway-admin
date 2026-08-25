@@ -36,13 +36,15 @@ export const useAuthStore = defineStore('auth', () => {
       const tokenInfo = await loginApi(params.username, params.password);
       console.log(tokenInfo);
       // access token 单独取出
-      const { access_token } = tokenInfo;
-      const accessToken = access_token;
+      const accessToken =
+        tokenInfo.access_token || (tokenInfo as any).accessToken;
       // 如果成功获取到 accessToken
       if (accessToken) {
         accessStore.setAccessToken(accessToken);
-        if (tokenInfo.refresh_token) {
-          accessStore.setRefreshToken(tokenInfo.refresh_token);
+        const refreshToken =
+          tokenInfo.refresh_token || (tokenInfo as any).refreshToken;
+        if (refreshToken) {
+          accessStore.setRefreshToken(refreshToken);
         }
         // 获取用户信息并存储到 accessStore 中
         const [fetchUserInfoResult] = await Promise.all([
