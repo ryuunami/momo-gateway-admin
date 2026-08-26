@@ -278,10 +278,11 @@ onMounted(async () => {
 </script>
 
 <template>
-  <Page>
+  <Page auto-content-height>
     <OrgModal @success="handleSuccess" />
-    <div class="m-2 flex flex-col lg:flex-row">
-      <Card class="h-[calc(100vh-102px)] w-1/5 overflow-y-auto">
+    <div class="flex h-full flex-col gap-2 lg:flex-row">
+      <!-- 左侧组织机构树 -->
+      <Card class="h-full w-full shrink-0 overflow-y-auto lg:w-1/5">
         <Space direction="vertical" class="w-full">
           <div class="flex w-full items-center justify-between">
             <span class="font-bold">组织机构</span>
@@ -327,8 +328,11 @@ onMounted(async () => {
           />
         </Space>
       </Card>
-      <div class="ml-2 h-[calc(100vh-102px)] w-4/5">
-        <Card title="header" header-bordered>
+
+      <!-- 右侧详情与下级机构列表 -->
+      <div class="flex h-full min-h-0 w-full flex-1 flex-col lg:w-4/5">
+        <!-- 上部机构详情 -->
+        <Card title="header" header-bordered class="shrink-0">
           <template #header>
             <Space>
               <span class="text-2xl font-bold">{{ chooseOrganization?.orgName || '未选择机构' }}</span>
@@ -372,6 +376,7 @@ onMounted(async () => {
           <Descriptions
             bordered
             :column="3"
+            size="small"
             :label-style="{ width: '100px', textAlign: 'left' }"
             :content-style="{ wordWrap: 'break-word', overflowWrap: 'break-word'}"
           >
@@ -383,31 +388,35 @@ onMounted(async () => {
             <DescriptionsItem label="机构描述">{{ chooseOrganization?.orgNote || '无' }}</DescriptionsItem>
           </Descriptions>
         </Card>
-        <Grid table-title="下级机构" table-title-help="仅展示当前机构下直属机构，不包含多层级子机构" class="mt-2">
-          <template #type_type="{ row }">
-            <Tag v-if="row.orgType === '1'" shape="round" theme="primary">单位</Tag>
-            <Tag v-else-if="row.orgType === '2'" shape="round" theme="warning">部门</Tag>
-            <span v-else>{{ row.orgType }}</span>
-          </template>
-          <template #kind_type="{ row }">
-            <Tag v-if="row.orgKind === '1'" shape="round" theme="primary" variant="outline">行政</Tag>
-            <Tag v-else-if="row.orgKind === '2'" shape="round" theme="warning" variant="outline">企业</Tag>
-            <Tag v-else-if="row.orgKind === '3'" shape="round" theme="success" variant="outline">运维</Tag>
-            <Tag v-else-if="row.orgKind === '4'" shape="round" theme="default" variant="outline">其他</Tag>
-            <span v-else>{{ row.orgKind }}</span>
-          </template>
-          <template #action="{ row }">
-            <Space>
-              <Link theme="primary" @click="editOrganizationModal(row)">编辑</Link>
-              <Popconfirm
-                content="确认要删除该机构吗?"
-                @confirm="removeOrganization(row.orgId!)"
-              >
-                <Link theme="danger">删除</Link>
-              </Popconfirm>
-            </Space>
-          </template>
-        </Grid>
+
+        <!-- 下部下级机构表格 -->
+        <div class="mt-2 flex-1 min-h-0">
+          <Grid table-title="下级机构" table-title-help="仅展示当前机构下直属机构，不包含多层级子机构">
+            <template #type_type="{ row }">
+              <Tag v-if="row.orgType === '1'" shape="round" theme="primary">单位</Tag>
+              <Tag v-else-if="row.orgType === '2'" shape="round" theme="warning">部门</Tag>
+              <span v-else>{{ row.orgType }}</span>
+            </template>
+            <template #kind_type="{ row }">
+              <Tag v-if="row.orgKind === '1'" shape="round" theme="primary" variant="outline">行政</Tag>
+              <Tag v-else-if="row.orgKind === '2'" shape="round" theme="warning" variant="outline">企业</Tag>
+              <Tag v-else-if="row.orgKind === '3'" shape="round" theme="success" variant="outline">运维</Tag>
+              <Tag v-else-if="row.orgKind === '4'" shape="round" theme="default" variant="outline">其他</Tag>
+              <span v-else>{{ row.orgKind }}</span>
+            </template>
+            <template #action="{ row }">
+              <Space>
+                <Link theme="primary" @click="editOrganizationModal(row)">编辑</Link>
+                <Popconfirm
+                  content="确认要删除该机构吗?"
+                  @confirm="removeOrganization(row.orgId!)"
+                >
+                  <Link theme="danger">删除</Link>
+                </Popconfirm>
+              </Space>
+            </template>
+          </Grid>
+        </div>
       </div>
     </div>
   </Page>
