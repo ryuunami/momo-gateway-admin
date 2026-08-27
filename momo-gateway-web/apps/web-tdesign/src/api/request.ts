@@ -143,6 +143,45 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   return client;
 }
 
+function createBaseRequestClient(baseURL: string, options?: RequestClientOptions) {
+  const client = new RequestClient({
+    ...options,
+    baseURL,
+    timeout: 300_000,
+  });
+
+  // response数据解构
+  client.addResponseInterceptor<any>({
+    fulfilled: (response) => {
+      const { data: responseData, status } = response;
+      if (status >= 200 && status < 400) {
+        return responseData;
+      }
+      throw Object.assign({}, response, { response });
+    },
+  });
+
+  // 通用的错误处理
+  client.addResponseInterceptor(
+    errorMessageResponseInterceptor((msg: string, error) => {
+      const responseData = error?.response?.data ?? {};
+      const errorMessage =
+        responseData?.detail ??
+        responseData?.title ??
+        responseData?.message ??
+        responseData?.error_description ??
+        responseData?.error ??
+        '';
+      message.error(errorMessage || msg);
+    }),
+  );
+
+  return client;
+}
+
 export const authRequestClient = createRequestClient(authURL);
 
 export const gatewayRequestClient = createRequestClient(gatewayURL);
+
+export const baseAuthRequestClient = createBaseRequestClient(authURL);
+

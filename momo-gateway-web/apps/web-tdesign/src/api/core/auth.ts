@@ -1,6 +1,6 @@
 import type { AxiosRequestConfig } from 'axios';
 import { useAccessStore } from '@vben/stores';
-import { authRequestClient } from '#/api/request';
+import { baseAuthRequestClient } from '#/api/request';
 
 export namespace AuthApi {
   /** 登录接口参数 */
@@ -25,7 +25,6 @@ export namespace AuthApi {
  * 登录
  */
 export async function loginApi(username: string, password: string) {
-  console.warn("=========login==============");
   const formData = new FormData();
   formData.append('grant_type', 'password');
   formData.append('username', username);
@@ -39,7 +38,7 @@ export async function loginApi(username: string, password: string) {
     },
     withCredentials: false,
   };
-  return authRequestClient.post<AuthApi.LoginResult>(
+  return baseAuthRequestClient.post<AuthApi.LoginResult>(
     '/oauth/oauth2/token',
     formData,
     finalConfig,
@@ -66,7 +65,7 @@ export async function refreshTokenApi() {
     },
     withCredentials: false,
   };
-  return authRequestClient.post<AuthApi.RefreshTokenResult>(
+  return baseAuthRequestClient.post<AuthApi.RefreshTokenResult>(
     '/oauth/oauth2/token',
     formData,
     finalConfig,
@@ -77,7 +76,7 @@ export async function refreshTokenApi() {
  * 退出登录
  */
 export async function logoutApi() {
-  return authRequestClient.post('/oauth/logout', {
+  return baseAuthRequestClient.post('/oauth/logout', {
     withCredentials: true,
   });
 }

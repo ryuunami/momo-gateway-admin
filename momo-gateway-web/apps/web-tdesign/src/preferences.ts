@@ -15,6 +15,7 @@ export const overridesPreferences = defineOverridesPreferences({
     defaultHomePath: '/dashboard/analytics',
     enableRefreshToken: true,
     name: import.meta.env.VITE_APP_TITLE,
+    loginExpiredMode: 'page',
   },
   logo: {
     source: 'favicon.ico'
