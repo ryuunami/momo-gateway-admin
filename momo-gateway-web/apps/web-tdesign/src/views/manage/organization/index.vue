@@ -44,6 +44,12 @@ const fieldNames: TreeKeysType = {
 const treeData = ref<AsyncTreeItem[]>([]);
 const chooseOrganization = ref<OrganizationItem>();
 const activable = ref(true);
+const actived = ref<Array<number | string>>([]);
+
+// 搜索筛选部分
+const selectValue = ref<{ label?: string; value?: number | string }>();
+const popupVisible = ref(false);
+const options = ref<Array<{ label: string; value: string }>>([]);
 
 const gridOptions: VxeGridProps<OrganizationItem> = {
   columns: [
@@ -135,9 +141,16 @@ const initTreeData = async (id: string = '0') => {
       const firstOrgId = treeData.value[0].id;
       const firstOrg = await getOrganization(firstOrgId);
       chooseOrganization.value = firstOrg.content;
+      selectValue.value = {
+        label: treeData.value[0].label || firstOrg.content?.orgName,
+        value: firstOrgId,
+      };
+      actived.value = [firstOrgId];
       gridApi.query();
     } else {
       chooseOrganization.value = undefined;
+      selectValue.value = undefined;
+      actived.value = [];
       gridApi.query();
     }
   } catch (error) {
@@ -150,6 +163,11 @@ const onClick = async (context: any) => {
   if (node && node.value) {
     const clickOrg = await getOrganization(node.value);
     chooseOrganization.value = clickOrg.content;
+    selectValue.value = {
+      label: node.label || node.data?.label || clickOrg.content?.orgName,
+      value: node.value,
+    };
+    actived.value = [node.value];
     gridApi.query();
   }
 };
@@ -235,11 +253,6 @@ async function handleSuccess() {
   reload();
 }
 
-// 搜索筛选部分
-const selectValue = ref();
-const popupVisible = ref(false);
-const options = ref<Array<{ label: string; value: string }>>([]);
-
 const onInputChange: SelectInputProps['onInputChange'] = async (keyword) => {
   if (keyword && keyword.trim() !== '') {
     const filterData = await listOrganization({ orgName: keyword.trim() });
@@ -258,6 +271,7 @@ const onOptionClick = async (item: { label: string; value: string }) => {
   if (item.value) {
     const res = await getOrganization(item.value);
     chooseOrganization.value = res.content;
+    actived.value = [item.value];
     gridApi.query();
   }
 };
@@ -269,6 +283,7 @@ const onPopupVisibleChange = (val: any) => {
 const onClear = async () => {
   selectValue.value = undefined;
   options.value = [];
+  actived.value = [];
   await initTreeData('0');
 };
 
@@ -317,14 +332,15 @@ onMounted(async () => {
             <template #suffixIcon><IconifyIcon class="mr-1 text-sm" icon="gravity-ui:magnifier" /></template>
           </SelectInput>
           <Tree
+            v-model:actived="actived"
             :data="treeData"
             :load="load"
             :keys="fieldNames"
             :activable="activable"
-            @click="onClick"
             line
             hover
             transition
+            @click="onClick"
           />
         </Space>
       </Card>

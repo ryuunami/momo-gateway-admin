@@ -11,11 +11,11 @@ import type { TreeListContent } from './model/TreeModel';
 import { authRequestClient } from '../request';
 
 enum Api {
-  ResourceRoot = '/api/resource',
-  ResourceById = '/api/resource/{id}',
-  ResourcePage = '/api/resource/page',
-  ResourceList = '/api/resource/list',
-  ResourceTree = '/api/resource/tree',
+  ResourceById = '/oauth/api/resource/{id}',
+  ResourceList = '/oauth/api/resource/list',
+  ResourcePage = '/oauth/api/resource/page',
+  ResourceRoot = '/oauth/api/resource',
+  ResourceTree = '/oauth/api/resource/tree',
 }
 
 /**

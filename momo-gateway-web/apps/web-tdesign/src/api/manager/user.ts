@@ -12,13 +12,13 @@ import type {
 import { authRequestClient } from '../request';
 
 enum Api {
-  UserRoot = '/api/user',
-  UserById = '/api/user/{id}',
-  UserPage = '/api/user/page',
-  UserList = '/api/user/list',
-  PasswordChange = '/api/user/password/change',
-  PasswordReset = '/api/user/{id}/password/reset',
-  UserRoles = '/api/user/{id}/roles',
+  PasswordChange = '/oauth/api/user/password/change',
+  PasswordReset = '/oauth/api/user/{id}/password/reset',
+  UserById = '/oauth/api/user/{id}',
+  UserList = '/oauth/api/user/list',
+  UserPage = '/oauth/api/user/page',
+  UserRoles = '/oauth/api/user/{id}/roles',
+  UserRoot = '/oauth/api/user',
 }
 
 /**

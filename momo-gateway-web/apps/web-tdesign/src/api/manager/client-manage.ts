@@ -10,10 +10,10 @@ import type {
 import { authRequestClient } from '../request';
 
 enum Api {
-  ClientManageRoot = '/api/client',
-  ClientManageById = '/api/client/{id}',
-  ClientManagePage = '/api/client/page',
-  ClientManageList = '/api/client/list',
+  ClientManageById = '/oauth/api/client/{id}',
+  ClientManageList = '/oauth/api/client/list',
+  ClientManagePage = '/oauth/api/client/page',
+  ClientManageRoot = '/oauth/api/client',
 }
 
 /**

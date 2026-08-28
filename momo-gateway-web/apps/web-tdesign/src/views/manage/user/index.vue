@@ -30,6 +30,10 @@ const fieldNames: TreeKeysType = {
 const treeData = ref<AsyncTreeItem[]>([]);
 const currentOrgId = ref<string>('');
 const activable = ref(true);
+const actived = ref<Array<number | string>>([]);
+const selectValue = ref<{ label?: string; value?: number | string }>();
+const popupVisible = ref(false);
+const options = ref<Array<{ label: string; value: string }>>([]);
 
 const gridOptions: VxeGridProps<UserItem> = {
   columns: [
@@ -50,7 +54,7 @@ const gridOptions: VxeGridProps<UserItem> = {
       fixed: 'right',
       slots: { default: 'action' },
       title: '操作',
-      width: 220,
+      width: 260,
     },
   ],
   exportConfig: {},
@@ -134,6 +138,11 @@ const onClick = async (context: any) => {
   const { node } = context;
   if (node && node.value) {
     currentOrgId.value = node.value;
+    selectValue.value = {
+      label: node.label || node.data?.label,
+      value: node.value,
+    };
+    actived.value = [node.value];
     gridApi.query();
   }
 };
@@ -201,12 +210,9 @@ async function reloadTree() {
 function handleShowAllUsers() {
   currentOrgId.value = '';
   selectValue.value = undefined;
+  actived.value = [];
   gridApi.query();
 }
-
-const selectValue = ref();
-const popupVisible = ref(false);
-const options = ref<any[]>([]);
 
 const onInputChange: SelectInputProps['onInputChange'] = async (keyword) => {
   if (keyword && keyword.trim() !== '') {
@@ -224,6 +230,7 @@ const onOptionClick = (item: any) => {
   selectValue.value = item;
   popupVisible.value = false;
   currentOrgId.value = item.value;
+  actived.value = item.value ? [item.value] : [];
   gridApi.query();
 };
 
@@ -234,6 +241,8 @@ const onPopupVisibleChange = (val: any) => {
 const onClear = async () => {
   selectValue.value = undefined;
   currentOrgId.value = '';
+  actived.value = [];
+  options.value = [];
   await initTreeData('0');
   gridApi.query();
 };
@@ -289,6 +298,7 @@ onMounted(async () => {
             <template #suffixIcon><IconifyIcon class="mr-1 text-sm" icon="gravity-ui:magnifier" /></template>
           </SelectInput>
           <Tree
+            v-model:actived="actived"
             :activable="activable"
             :data="treeData"
             :keys="fieldNames"
