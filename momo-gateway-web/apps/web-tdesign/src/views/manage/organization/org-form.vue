@@ -159,8 +159,8 @@ const [Form, formApi] = useVbenForm({
       component: 'Select',
       componentProps: {
         options: [
-          { label: '单位', value: '0' },
-          { label: '部门', value: '1' },
+          { label: '单位', value: '1' },
+          { label: '部门', value: '2' },
         ],
         placeholder: '请选择机构类型',
       },

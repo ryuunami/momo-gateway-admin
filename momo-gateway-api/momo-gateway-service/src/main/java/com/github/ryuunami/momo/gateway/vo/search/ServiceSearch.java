@@ -1,4 +1,4 @@
-package com.github.ryuunami.momo.model.vo.search;
+package com.github.ryuunami.momo.gateway.vo.search;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;

@@ -1,4 +1,4 @@
-package com.github.ryuunami.momo.model.utils;
+package com.github.ryuunami.momo.common.utils;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;

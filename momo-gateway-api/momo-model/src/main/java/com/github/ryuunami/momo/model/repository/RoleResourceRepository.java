@@ -27,4 +27,12 @@ public interface RoleResourceRepository extends JpaRepository<RoleResourceEntity
      */
     void deleteByRoleId(String roleId);
 
+    /**
+     * 删除角色资源
+     * @param resourceId
+     * @return
+     */
+    long deleteByResourceId(String resourceId);
+
+
 }

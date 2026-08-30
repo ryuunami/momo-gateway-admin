@@ -8,6 +8,7 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenForm } from '#/adapter/form';
 import { message } from '#/adapter/tdesign';
+import { chooseClientManage } from '#/api/manager/client-manage';
 import { addResource, getResource, resourceTree, updateResource } from '#/api/manager/resource';
 
 defineOptions({
@@ -202,9 +203,15 @@ const [Form, formApi] = useVbenForm({
       label: '排序号',
     },
     {
-      component: 'Input',
+      component: 'ApiSelect',
       componentProps: {
-        placeholder: '请输入所属客户端/应用ID（可选）',
+        api: chooseClientManage,
+        clearable: true,
+        filterable: true,
+        labelFn: (item: any) => `${item.clientName}(${item.clientId})`,
+        placeholder: '请选择所属客户端/应用（可选）',
+        resultField: 'content',
+        valueField: 'clientId',
       },
       fieldName: 'clientId',
       label: '客户端ID',

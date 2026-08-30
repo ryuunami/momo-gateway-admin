@@ -1,13 +1,14 @@
-package com.github.ryuunami.momo.model.entity;
+package com.github.ryuunami.momo.gateway.entity;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.LocalDateTime;
 
@@ -17,52 +18,50 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@Entity
 @Table(name = "mo_service")
-@EntityListeners(AuditingEntityListener.class)
 public class ServiceEntity {
 
     // 服务ID
     @Id
     @Size(max = 50)
-    @Column(name = "service_id", nullable = false, length = 50)
+    @Column(value = "service_id")
     private String serviceId;
 
     // 服务名称
     @Size(max = 100)
     @NotNull
-    @Column(name = "service_name", nullable = false, length = 100)
+    @Column(value = "service_name")
     private String serviceName;
 
     // 基础路径
     @Size(max = 100)
     @NotNull
-    @Column(name = "base_url", nullable = false, length = 100)
+    @Column(value = "base_url")
     private String baseUrl;
 
     // 权限模式，01远程调用，02固定值，03私钥生产,99或null为不处理
     @Size(max = 2)
-    @Column(name = "permission_mode", length = 2)
+    @Column(value = "permission_mode")
     private String permissionMode;
 
     // 是否启用
     @Size(max = 1)
-    @Column(name = "enable", length = 1)
+    @Column(value = "enable")
     private String enable;
 
     // 创建时间
     @CreatedDate
-    @Column(name = "create_time")
+    @Column(value = "create_time")
     private LocalDateTime createTime;
 
     // 更新时间
     @LastModifiedDate
-    @Column(name = "update_time")
+    @Column(value = "update_time")
     private LocalDateTime updateTime;
 
     // 操作人
     @Size(max = 200)
-    @Column(name = "operate_user", length = 200)
+    @Column(value = "operate_user")
     private String operateUser;
 
 }

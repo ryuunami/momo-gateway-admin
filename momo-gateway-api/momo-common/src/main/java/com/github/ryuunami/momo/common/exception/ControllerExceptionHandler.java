@@ -120,7 +120,7 @@ public class ControllerExceptionHandler {
         return problemDetail;
     }
     @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail accessDeniedExceptionHandler(ConstraintViolationException ex) {
+    public ProblemDetail accessDeniedExceptionHandler(AccessDeniedException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
         problemDetail.setTitle("拒绝访问");
         problemDetail.setDetail(ex.getMessage());
@@ -130,9 +130,21 @@ public class ControllerExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail globalExceptionHandler(Exception ex) {
+        // 添加这行代码打印完整错误堆栈
+        log.error("系统运行发生未捕获异常: ", ex);
+        Throwable root = ex;
+        while (root != null) {
+            if (root instanceof ConstraintViolationException cve) {
+                return constraintViolationExceptionHandler(cve);
+            }
+            if (root.getCause() == root || root.getCause() == null) {
+                break;
+            }
+            root = root.getCause();
+        }
         ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
         problemDetail.setTitle("服务异常");
-        problemDetail.setDetail(ex.getMessage());
+        problemDetail.setDetail(root != null ? root.getMessage() : ex.getMessage());
         problemDetail.setType(URI.create("https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status/500"));
         return problemDetail;
     }

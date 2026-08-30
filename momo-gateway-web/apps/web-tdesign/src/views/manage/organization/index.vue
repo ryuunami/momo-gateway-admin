@@ -55,21 +55,19 @@ const gridOptions: VxeGridProps<OrganizationItem> = {
   columns: [
     { title: '序号', type: 'seq', width: 60 },
     { field: 'orgName', align: 'left', title: '机构名称' },
-    { field: 'orgCode', sortable: true, title: '机构代码' },
+    { field: 'orgCode', title: '机构代码' },
     {
       field: 'orgType',
-      sortable: true,
       title: '机构类型',
       slots: { default: 'type_type' },
     },
     {
       field: 'orgKind',
-      sortable: true,
       title: '机构类别',
       slots: { default: 'kind_type' },
     },
-    { field: 'sortOrder', sortable: true, title: '排序号', width: 90 },
-    { field: 'createTime', sortable: true, title: '创建时间', width: 180 },
+    { field: 'sortOrder', title: '排序号', width: 90 },
+    { field: 'createTime', title: '创建时间', width: 180 },
     {
       field: 'action',
       fixed: 'right',
@@ -368,7 +366,7 @@ onMounted(async () => {
                 新增子机构
               </Button>
               <Button
-                v-if="treeData.length > 0 && chooseOrganization?.orgId !== treeData[0]?.id"
+                v-if="treeData.length > 0"
                 variant="outline"
                 theme="success"
                 size="small"
@@ -378,7 +376,7 @@ onMounted(async () => {
                 编辑
               </Button>
               <Popconfirm
-                v-if="treeData.length > 0 && chooseOrganization?.orgId !== treeData[0]?.id"
+                v-if="treeData.length > 0"
                 content="确认要删除该机构吗?"
                 @confirm="removeOrganizationSelf(chooseOrganization.orgId, chooseOrganization.parentId)"
               >

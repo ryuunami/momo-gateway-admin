@@ -1,6 +1,6 @@
-package com.github.ryuunami.momo.model.vo.search;
+package com.github.ryuunami.momo.gateway.vo.search;
 
-import com.github.ryuunami.momo.model.utils.PageParameter;
+import com.github.ryuunami.momo.common.utils.PageParameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;

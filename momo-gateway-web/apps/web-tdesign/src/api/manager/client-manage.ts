@@ -1,4 +1,5 @@
 import type {
+  ClientManageChoose,
   ClientManageContent,
   ClientManageContentList,
   ClientManageItem,
@@ -12,8 +13,10 @@ import { authRequestClient } from '../request';
 enum Api {
   ClientManageById = '/oauth/api/client/{id}',
   ClientManageList = '/oauth/api/client/list',
+  ClientManageChoose = '/oauth/api/client/choose',
   ClientManagePage = '/oauth/api/client/page',
   ClientManageRoot = '/oauth/api/client',
+  ClientPublish = '/oauth/api/client/{id}/publish'
 }
 
 /**
@@ -46,6 +49,16 @@ export async function listClientManage(params?: ClientManageParams) {
 }
 
 /**
+ * 查询客户端列表
+ */
+export async function chooseClientManage() {
+  return authRequestClient.get<ClientManageChoose>(
+    Api.ClientManageChoose
+  );
+}
+
+
+/**
  * 增加客户端
  */
 export async function addClientManage(client: ClientManageItem) {
@@ -74,3 +87,13 @@ export async function deleteClientManage(id: string) {
   );
 }
 
+/**
+ * 发布和取消发布客户端
+ * param: id clientManageId
+ * param: enable（1: 注册成oauth2.1客户端，0: 取消注册）
+ */
+export async function changePublishStatus(id: string, enable: number) {
+  return authRequestClient.put<void>(
+    Api.ClientPublish.replace('{id}', id) + '?enable=' + enable,
+  );
+}

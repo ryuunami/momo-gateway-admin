@@ -5,7 +5,7 @@ import com.github.ryuunami.momo.model.entity.QUserRoleEntity;
 import com.github.ryuunami.momo.model.entity.RoleEntity;
 import com.github.ryuunami.momo.model.mapper.RoleMapper;
 import com.github.ryuunami.momo.model.repository.executor.RoleExecutor;
-import com.github.ryuunami.momo.model.utils.PageHelper;
+import com.github.ryuunami.momo.common.utils.PageHelper;
 import com.github.ryuunami.momo.model.vo.RoleTidyVo;
 import com.github.ryuunami.momo.model.vo.RoleVo;
 import com.github.ryuunami.momo.model.vo.search.RolePageSearch;

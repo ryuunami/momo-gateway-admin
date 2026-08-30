@@ -41,6 +41,15 @@ public class UserVo implements Serializable {
     @Schema(description = "机构ID")
     private String orgId;
 
+    @Schema(description = "机构名称")
+    private String orgName;
+
+    @Schema(description = "单位ID")
+    private String parentUnit;
+
+    @Schema(description = "单位名称")
+    private String parentUnitName;
+
     @Schema(description = "排序号")
     private Integer orderNum;
 

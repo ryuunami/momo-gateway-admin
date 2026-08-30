@@ -8,6 +8,7 @@ import com.github.ryuunami.momo.model.entity.QRoleResourceEntity;
 import com.github.ryuunami.momo.model.entity.ResourceEntity;
 import com.github.ryuunami.momo.model.mapper.ResourceMapper;
 import com.github.ryuunami.momo.model.repository.ResourceRepository;
+import com.github.ryuunami.momo.model.repository.RoleResourceRepository;
 import com.github.ryuunami.momo.model.vo.ResourceVo;
 import com.github.ryuunami.momo.model.vo.TreeListVo;
 import com.github.ryuunami.momo.model.vo.search.ResourcePageSearch;
@@ -34,6 +35,7 @@ public class ResourceServiceImpl implements ResourceService {
 
     private final ResourceRepository resourceRepository;
     private final JPAQueryFactory jpaQueryFactory;
+    private final RoleResourceRepository roleResourceRepository;
 
     @Override
     public ResourceVo getResourceById(String id) {
@@ -111,15 +113,17 @@ public class ResourceServiceImpl implements ResourceService {
             throw new CommonConflictException("存在子资源，无法删除");
         }
 
+        // 删除角色资源
+        roleResourceRepository.deleteByResourceId(id);
         // 校验是否有角色绑定了该资源
-        QRoleResourceEntity roleResource = QRoleResourceEntity.roleResourceEntity;
-        boolean hasRole = jpaQueryFactory.selectOne()
-                .from(roleResource)
-                .where(roleResource.resourceId.eq(entity.getResourceId()))
-                .fetchFirst() != null;
-        if (hasRole) {
-            throw new CommonConflictException("资源已分配给角色，无法删除");
-        }
+//        QRoleResourceEntity roleResource = QRoleResourceEntity.roleResourceEntity;
+//        boolean hasRole = jpaQueryFactory.selectOne()
+//                .from(roleResource)
+//                .where(roleResource.resourceId.eq(entity.getResourceId()))
+//                .fetchFirst() != null;
+//        if (hasRole) {
+//            throw new CommonConflictException("资源已分配给角色，无法删除");
+//        }
 
         resourceRepository.delete(entity);
     }

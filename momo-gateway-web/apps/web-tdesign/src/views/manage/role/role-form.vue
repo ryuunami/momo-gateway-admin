@@ -7,6 +7,7 @@ import { useVbenModal, z } from '@vben/common-ui';
 
 import { useVbenForm } from '#/adapter/form';
 import { message } from '#/adapter/tdesign';
+import { chooseClientManage } from '#/api/manager/client-manage';
 import { addRole, getRole, updateRole } from '#/api/manager/role';
 
 defineOptions({
@@ -123,9 +124,27 @@ const [Form, formApi] = useVbenForm({
       label: '公有角色',
     },
     {
-      component: 'Input',
+      component: 'ApiSelect',
       componentProps: {
-        placeholder: '请输入所属客户端/应用ID（可选）',
+        api: chooseClientManage,
+        clearable: true,
+        filterable: true,
+        labelFn: (item: any) => `${item.clientName}(${item.clientId})`,
+        placeholder: '请选择所属客户端/应用（可选）',
+        resultField: 'content',
+        valueField: 'clientId',
+      },
+      dependencies: {
+        triggerFields: ['isPublic'],
+        resolve({ actions, values }) {
+          const isPublic = values.isPublic === '1';
+          if (isPublic && values.clientId) {
+            actions.setFieldValue('clientId', undefined);
+          }
+          return {
+            disabled: isPublic,
+          };
+        },
       },
       fieldName: 'clientId',
       label: '应用ID',

@@ -117,7 +117,8 @@ const [Modal, modalApi] = useVbenModal({
 
         // 并行获取资源树与当前角色拥有的资源ID列表
         const [resourceTreeRes, roleResourcesRes] = await Promise.all([
-          resourceTree(values?.clientId || undefined),
+          // resourceTree(values?.clientId || undefined),
+          resourceTree(undefined),
           roleId.value
             ? getRoleResources(roleId.value)
             : Promise.resolve({ content: [] }),

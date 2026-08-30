@@ -4,11 +4,15 @@ import type { ClientManageItem } from '#/api/manager/model/ClientManageModel';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { Button, Link, Popconfirm, Space } from 'tdesign-vue-next';
+import { Button, Link, Popconfirm, Space, Tag } from 'tdesign-vue-next';
 
 import { message } from '#/adapter/tdesign';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteClientManage, pageClientManage } from '#/api/manager/client-manage';
+import {
+  changePublishStatus,
+  deleteClientManage,
+  pageClientManage,
+} from '#/api/manager/client-manage';
 
 import ClientForm from './client-form.vue';
 
@@ -17,6 +21,12 @@ const gridOptions: VxeGridProps<ClientManageItem> = {
     { title: '序号', type: 'seq', width: 60 },
     { align: 'left', field: 'clientName', minWidth: 140, title: '客户端名称' },
     { field: 'clientId', minWidth: 140, title: '客户端ID' },
+    {
+      field: 'publish',
+      minWidth: 110,
+      slots: { default: 'publish' },
+      title: '是否已发布',
+    },
     { field: 'companyName', minWidth: 140, title: '所属公司' },
     { field: 'contactName', minWidth: 100, title: '联系人' },
     { field: 'contactPhone', minWidth: 120, title: '联系电话' },
@@ -28,7 +38,7 @@ const gridOptions: VxeGridProps<ClientManageItem> = {
       fixed: 'right',
       slots: { default: 'action' },
       title: '操作',
-      width: 150,
+      width: 200,
     },
   ],
   exportConfig: {},
@@ -101,6 +111,18 @@ function handleEdit(row: ClientManageItem) {
   clientModalApi.open();
 }
 
+async function handleTogglePublish(row: ClientManageItem) {
+  if (!row.clientManageId) return;
+  const enable = row.publish ? 0 : 1;
+  try {
+    await changePublishStatus(row.clientManageId, enable);
+    message.success(enable === 1 ? '发布成功' : '取消发布成功');
+    gridApi.reload();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 async function handleDelete(row: ClientManageItem) {
   if (!row.clientManageId) return;
   try {
@@ -125,8 +147,21 @@ async function handleDelete(row: ClientManageItem) {
         </Button>
       </template>
 
+      <template #publish="{ row }">
+        <Tag v-if="row.publish" theme="success" variant="light">是</Tag>
+        <Tag v-else theme="default" variant="light">否</Tag>
+      </template>
+
       <template #action="{ row }">
         <Space>
+          <Popconfirm
+            :content="row.publish ? '确认要取消发布该客户端吗?' : '确认要发布该客户端吗?'"
+            @confirm="handleTogglePublish(row)"
+          >
+            <Link :theme="row.publish ? 'warning' : 'primary'">
+              {{ row.publish ? '取消发布' : '发布' }}
+            </Link>
+          </Popconfirm>
           <Link theme="primary" @click="handleEdit(row)">编辑</Link>
           <Popconfirm content="确认要删除该客户端吗?" @confirm="handleDelete(row)">
             <Link theme="danger">删除</Link>

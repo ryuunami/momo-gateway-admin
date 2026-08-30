@@ -1,12 +1,8 @@
 package com.github.ryuunami.momo.common.utils;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 
 import java.util.List;
 
@@ -14,33 +10,25 @@ import java.util.List;
  * 分页辅助类
  *
  * @author ryuunami
- * @version 1.0
  */
-public class PageHelper<T> extends PageImpl<T> {
-
-    @JsonCreator
-    public PageHelper(@JsonProperty("content") List<T> content,
-                      int number,
-                      @JsonProperty("size") int size,
-                      @JsonProperty("totalElements") Long totalElements) {
-        super(content, PageRequest.of(number, size), totalElements);
+public class PageHelper {
+    public static <T> PagedModel<T> of(List<T> content, int number, int size, long totalElements) {
+        return new PagedModel<>(new PageImpl<>(
+                content,
+                PageRequest.of(number - 1, size),
+                totalElements
+        ));
     }
 
-
-    @JsonIgnore
-    public Pageable pageable;
-
-    @JsonIgnore
-    public Sort sort;
-
-    @JsonIgnore
-    public int number;
-
-    @JsonProperty("index")
-    public int index;
-
-
-    public int getIndex(){
-        return super.getNumber() + 1;
+    public static <T> PageVo<T> ofVo(List<T> content, int number, int size, long totalElements) {
+        PageVo<T> pageVo = new PageVo<>();
+        pageVo.setContent(content);
+        pageVo.setPage(PageInfoVo.builder()
+                .number(number)
+                .totalPages(size == 0 ? 1 : (int) Math.ceil((double) totalElements / (double) size))
+                .totalElements(totalElements)
+                .size(size)
+                .build());
+        return pageVo;
     }
 }

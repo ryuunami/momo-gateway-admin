@@ -1,4 +1,4 @@
-package com.github.ryuunami.momo.model.utils;
+package com.github.ryuunami.momo.common.utils;
 
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpHeaders;

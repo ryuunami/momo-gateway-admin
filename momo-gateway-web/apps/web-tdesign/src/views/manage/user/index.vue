@@ -10,12 +10,12 @@ import { onMounted, ref } from 'vue';
 import { Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Card, Link, Popconfirm, SelectInput, Space, Tag, Tree } from 'tdesign-vue-next';
+import { Button, Card, Link, Popconfirm, SelectInput, Space, Switch, Tree } from 'tdesign-vue-next';
 
 import { message } from '#/adapter/tdesign';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { asyncOrganizationTree, listOrganization } from '#/api/manager/organization';
-import { deleteUser, pageUser } from '#/api/manager/user';
+import { changeUserEnable, deleteUser, pageUser } from '#/api/manager/user';
 
 import PasswordResetModal from './password-reset-modal.vue';
 import UserForm from './user-form.vue';
@@ -40,13 +40,14 @@ const gridOptions: VxeGridProps<UserItem> = {
     { title: '序号', type: 'seq', width: 60 },
     { align: 'left', field: 'userName', minWidth: 120, title: '用户名称' },
     { field: 'loginId', minWidth: 120, title: '登录账号' },
+    { field: 'orgName', minWidth: 120, title: '部门名称' },
+    { field: 'parentUnitName', minWidth: 120, title: '单位名称' },
     { field: 'mobile', minWidth: 130, title: '手机号码' },
-    { field: 'email', minWidth: 150, title: '电子邮箱' },
     {
       field: 'enable',
       slots: { default: 'enable_type' },
       title: '状态',
-      width: 90,
+      width: 100,
     },
     { field: 'createTime', minWidth: 180, title: '创建时间' },
     {
@@ -203,6 +204,21 @@ function handleUserRole(row: any) {
   userRoleModalApi.open();
 }
 
+async function handleEnableChange(row: any) {
+  if (!row.userId) return false;
+  const targetEnable = row.enable === '1' ? '0' : '1';
+  const numEnable = targetEnable === '1' ? 1 : 0;
+  try {
+    await changeUserEnable(row.userId, numEnable);
+    row.enable = targetEnable;
+    message.success(numEnable === 1 ? '启用成功' : '停用成功');
+    return true;
+  } catch (error) {
+    console.error('修改用户状态失败:', error);
+    return false;
+  }
+}
+
 async function reloadTree() {
   await initTreeData('0');
 }
@@ -259,7 +275,7 @@ onMounted(async () => {
     <UserRoleManagementModal />
 
     <div class="m-2 flex flex-col lg:flex-row">
-      <Card class="h-[calc(100vh-102px)] w-full lg:w-1/5 overflow-y-auto">
+      <Card class="h-[calc(100vh-136px)] w-full lg:w-1/5 overflow-y-auto">
         <Space class="w-full" direction="vertical">
           <div class="flex w-full items-center justify-between">
             <span class="font-bold">组织机构</span>
@@ -310,7 +326,7 @@ onMounted(async () => {
           />
         </Space>
       </Card>
-      <div class="ml-0 lg:ml-2 mt-2 lg:mt-0 h-[calc(100vh-102px)] w-full lg:w-4/5">
+      <div class="ml-0 lg:ml-2 mt-2 lg:mt-0 h-[calc(100vh-136px)] w-full lg:w-4/5">
         <Grid table-title="用户列表" table-title-help="管理组织机构下的用户">
           <template #toolbar-tools>
             <Button theme="primary" @click="handleAdd">
@@ -319,12 +335,11 @@ onMounted(async () => {
             </Button>
           </template>
           <template #enable_type="{ row }">
-            <template v-if="row.enable === '0'">
-              <Tag shape="round" theme="danger" variant="light">停用</Tag>
-            </template>
-            <template v-else>
-              <Tag shape="round" theme="success" variant="light">正常</Tag>
-            </template>
+            <Switch
+              :value="row.enable"
+              :custom-value="['1', '0']"
+              :before-change="() => handleEnableChange(row)"
+            />
           </template>
           <template #action="{ row }">
             <Space>

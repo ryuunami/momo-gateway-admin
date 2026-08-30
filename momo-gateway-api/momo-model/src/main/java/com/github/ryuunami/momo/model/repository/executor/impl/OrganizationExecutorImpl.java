@@ -4,7 +4,7 @@ import com.github.ryuunami.momo.model.entity.OrganizationEntity;
 import com.github.ryuunami.momo.model.entity.QOrganizationEntity;
 import com.github.ryuunami.momo.model.mapper.OrganizationMapper;
 import com.github.ryuunami.momo.model.repository.executor.OrganizationExecutor;
-import com.github.ryuunami.momo.model.utils.PageHelper;
+import com.github.ryuunami.momo.common.utils.PageHelper;
 import com.github.ryuunami.momo.model.vo.AsyncTreeVo;
 import com.github.ryuunami.momo.model.vo.OrganizationVo;
 import com.github.ryuunami.momo.model.vo.TreeListVo;

@@ -1,9 +1,9 @@
 package com.github.ryuunami.momo.auth.controller;
 
 import com.github.ryuunami.momo.auth.service.ResourceService;
-import com.github.ryuunami.momo.model.utils.ResponseInfo;
-import com.github.ryuunami.momo.model.utils.ResultObj;
-import com.github.ryuunami.momo.model.utils.ResultSet;
+import com.github.ryuunami.momo.common.utils.ResponseInfo;
+import com.github.ryuunami.momo.common.utils.ResultObj;
+import com.github.ryuunami.momo.common.utils.ResultSet;
 import com.github.ryuunami.momo.model.vo.ResourceVo;
 import com.github.ryuunami.momo.model.vo.TreeListVo;
 import com.github.ryuunami.momo.model.vo.search.ResourcePageSearch;

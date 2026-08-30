@@ -92,4 +92,12 @@ public interface UserService {
      */
     void saveUserRoles(String userId, List<String> roleIds);
 
+    /**
+     * 启用/停用用户
+     *
+     * @param id     用户ID
+     * @param enable 启用状态：1-启用，0-停用
+     */
+    void changeUserEnable(String id, String enable);
+
 }

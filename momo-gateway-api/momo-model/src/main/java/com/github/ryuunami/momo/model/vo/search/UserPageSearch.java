@@ -1,11 +1,9 @@
 package com.github.ryuunami.momo.model.vo.search;
 
-import com.github.ryuunami.momo.model.utils.PageParameter;
+import com.github.ryuunami.momo.common.utils.PageParameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.io.Serializable;
 
 /**
  * 用户查询条件

@@ -25,11 +25,22 @@ const getTitle = computed(() => (isEdit.value ? '修改客户端' : '新增客�
 async function onSubmit(values: Record<string, any>) {
   modalApi.lock();
   try {
-    if (values.clientManageId) {
-      await updateClientManage(values.clientManageId, values as ClientManageItem);
+    const submitValues: ClientManageItem = {
+      ...(values as ClientManageItem),
+      accessTokenValidity:
+        values.accessTokenValidity !== undefined && values.accessTokenValidity !== null
+          ? Math.round(Number(values.accessTokenValidity) * 60)
+          : undefined,
+      refreshTokenValidity:
+        values.refreshTokenValidity !== undefined && values.refreshTokenValidity !== null
+          ? Math.round(Number(values.refreshTokenValidity) * 60)
+          : undefined,
+    };
+    if (submitValues.clientManageId) {
+      await updateClientManage(submitValues.clientManageId, submitValues);
       message.success('保存客户端成功！');
     } else {
-      await addClientManage(values as ClientManageItem);
+      await addClientManage(submitValues);
       message.success('新增客户端成功！');
     }
     modalApi.close();
@@ -42,6 +53,7 @@ async function onSubmit(values: Record<string, any>) {
 }
 
 const [Modal, modalApi] = useVbenModal({
+  class: 'w-[800px]',
   fullscreenButton: false,
   onCancel() {
     modalApi.close();
@@ -56,7 +68,14 @@ const [Modal, modalApi] = useVbenModal({
         isEdit.value = true;
         try {
           const res = await getClientManage(values.clientManageId);
-          formApi.setValues(res.content);
+          const data = res.content ? { ...res.content } : ({} as ClientManageItem);
+          if (data.accessTokenValidity !== undefined && data.accessTokenValidity !== null) {
+            data.accessTokenValidity = Math.round(Number(data.accessTokenValidity) / 60);
+          }
+          if (data.refreshTokenValidity !== undefined && data.refreshTokenValidity !== null) {
+            data.refreshTokenValidity = Math.round(Number(data.refreshTokenValidity) / 60);
+          }
+          formApi.setValues(data);
         } catch (error) {
           console.error('获取客户端详情失败:', error);
         }
@@ -64,12 +83,12 @@ const [Modal, modalApi] = useVbenModal({
         isEdit.value = false;
         formApi.reset();
         formApi.setValues({
-          accessTokenValidity: 7200,
-          authorizationGrantTypes: 'authorization_code,refresh_token',
+          accessTokenValidity: 5,
+          authorizationGrantTypes: 'authorization_code,refresh_token,client_credentials,password',
           clientAuthenticationMethods: 'client_secret_basic',
-          refreshTokenValidity: 259200,
+          refreshTokenValidity: 60,
           requireAuthorizationConsent: 'false',
-          scopes: 'openid,profile',
+          scopes: 'openid,userinfo.menu',
         });
       }
     }
@@ -81,6 +100,7 @@ const [Form, formApi] = useVbenForm({
     componentProps: {
       class: 'w-full',
     },
+    labelWidth: 160,
   },
   handleSubmit: onSubmit,
   schema: [
@@ -208,22 +228,26 @@ const [Form, formApi] = useVbenForm({
     {
       component: 'InputNumber',
       componentProps: {
-        min: 60,
+        min: 1,
+        placeholder: '请输入有效时间（分钟）',
       },
-      defaultValue: 7200,
+      defaultValue: 5,
       fieldName: 'accessTokenValidity',
-      help: '单位：秒，默认 7200 秒 (2小时)',
+      help: '单位：分钟，默认 5 分钟',
       label: 'Access Token 时效',
+      suffix: '分钟',
     },
     {
       component: 'InputNumber',
       componentProps: {
-        min: 60,
+        min: 1,
+        placeholder: '请输入有效时间（分钟）',
       },
-      defaultValue: 259200,
+      defaultValue: 60,
       fieldName: 'refreshTokenValidity',
-      help: '单位：秒，默认 259200 秒 (3天)',
+      help: '单位：分钟，默认 60 分钟',
       label: 'Refresh Token 时效',
+      suffix: '分钟',
     },
     {
       component: 'Textarea',

@@ -19,6 +19,7 @@ enum Api {
   UserPage = '/oauth/api/user/page',
   UserRoles = '/oauth/api/user/{id}/roles',
   UserRoot = '/oauth/api/user',
+  EnableUser = '/oauth/api/user/{id}/enable'
 }
 
 /**
@@ -96,6 +97,17 @@ export async function saveUserRoles(id: string, roleIds: string[]) {
   return authRequestClient.put<void>(
     Api.UserRoles.replace('{id}', id),
     roleIds,
+  );
+}
+
+/**
+ * 启用停用用户
+ * param: id userId
+ * param: enable（1: 启用，0: 停用
+ */
+export async function changeUserEnable(id: string, enable: number) {
+  return authRequestClient.put<void>(
+    Api.EnableUser.replace('{id}', id) + '?enable=' + enable,
   );
 }
 

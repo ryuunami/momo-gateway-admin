@@ -1,9 +1,9 @@
 package com.github.ryuunami.momo.auth.controller;
 
 import com.github.ryuunami.momo.auth.service.UserService;
-import com.github.ryuunami.momo.model.utils.ResponseInfo;
-import com.github.ryuunami.momo.model.utils.ResultObj;
-import com.github.ryuunami.momo.model.utils.ResultSet;
+import com.github.ryuunami.momo.common.utils.ResponseInfo;
+import com.github.ryuunami.momo.common.utils.ResultObj;
+import com.github.ryuunami.momo.common.utils.ResultSet;
 import com.github.ryuunami.momo.model.vo.UserPasswordChangeVo;
 import com.github.ryuunami.momo.model.vo.UserPasswordResetVo;
 import com.github.ryuunami.momo.model.vo.UserVo;
@@ -121,6 +121,15 @@ public class UserController {
             @Parameter(description = "用户id") @PathVariable String id,
             @Parameter(description = "角色ID列表") @RequestBody List<String> roleIds) {
         userService.saveUserRoles(id, roleIds);
+        return ResponseInfo.noContent();
+    }
+
+    @Operation(summary = "启用/停用用户", description = "单独启用或停用用户（enable: 1-启用，0-停用）")
+    @PutMapping("/{id}/enable")
+    public ResponseEntity<Void> changeUserEnable(
+            @Parameter(description = "用户id") @PathVariable String id,
+            @Parameter(description = "启用状态：1-启用，0-停用") @RequestParam String enable) {
+        userService.changeUserEnable(id, enable);
         return ResponseInfo.noContent();
     }
 }

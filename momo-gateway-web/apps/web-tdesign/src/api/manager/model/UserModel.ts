@@ -14,6 +14,12 @@ export interface UserItem {
   password?: string;
   /** 机构ID */
   orgId: string;
+  /** 机构名称 */
+  orgName?: string;
+  /** 单位ID */
+  parentUnit?: string;
+  /** 单位名称 */
+  parentUnitName?: string;
   /** 排序号 */
   orderNum?: number;
   /** 手机号 */

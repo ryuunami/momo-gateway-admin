@@ -5,6 +5,7 @@ import com.github.ryuunami.momo.common.exception.CommonBadRequestException;
 import com.github.ryuunami.momo.common.exception.CommonConflictException;
 import com.github.ryuunami.momo.common.exception.CommonResourceNotFoundException;
 import com.github.ryuunami.momo.common.utils.UuidUtil;
+import com.github.ryuunami.momo.model.entity.OrganizationEntity;
 import com.github.ryuunami.momo.model.entity.UserEntity;
 import com.github.ryuunami.momo.model.mapper.UserMapper;
 import com.github.ryuunami.momo.model.entity.UserRoleEntity;
@@ -16,6 +17,8 @@ import com.github.ryuunami.momo.model.vo.UserPasswordResetVo;
 import com.github.ryuunami.momo.model.vo.UserVo;
 import com.github.ryuunami.momo.model.vo.search.UserPageSearch;
 import com.github.ryuunami.momo.model.vo.search.UserSearch;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.web.PagedModel;
@@ -26,6 +29,8 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 用户服务
@@ -53,7 +58,17 @@ public class UserServiceImpl implements UserService {
     @Override
     public PagedModel<UserVo> getUserPage(UserPageSearch search) {
         PagedModel<UserVo> page = userRepository.queryUserPage(search);
-        page.getContent().forEach(this::maskPassword);
+        // 父级单位取得
+        List<String> parentUnitIds = page.getContent().stream().map(UserVo::getParentUnit).toList();
+        List<OrganizationEntity> parentUnits = organizationRepository.findByOrgIdIn(parentUnitIds);
+        if (parentUnits != null && !parentUnits.isEmpty()) {
+            Map<String, String> unitMap = parentUnits.stream()
+                    .collect(Collectors.toMap(
+                            OrganizationEntity::getOrgId,
+                            OrganizationEntity::getOrgName,
+                            (k1, _) -> k1));
+            page.getContent().forEach(v -> v.setParentUnitName(unitMap.get(v.getParentUnit())));
+        }
         return page;
     }
 
@@ -112,6 +127,7 @@ public class UserServiceImpl implements UserService {
     public void deleteUser(String id) {
         UserEntity entity = userRepository.findById(id)
                 .orElseThrow(() -> new CommonResourceNotFoundException("用户不存在"));
+        userRoleRepository.deleteByUserId(id);
         userRepository.delete(entity);
     }
 
@@ -179,6 +195,18 @@ public class UserServiceImpl implements UserService {
                     .toList();
             userRoleRepository.saveAll(userRoles);
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void changeUserEnable(String id, String enable) {
+        if (!"0".equals(enable) && !"1".equals(enable)) {
+            throw new CommonBadRequestException("状态值不合法，启用为1，停用为0");
+        }
+        UserEntity entity = userRepository.findById(id)
+                .orElseThrow(() -> new CommonResourceNotFoundException("用户不存在"));
+        entity.setEnable(enable);
+        userRepository.save(entity);
     }
 
     private UserVo maskPassword(UserVo vo) {

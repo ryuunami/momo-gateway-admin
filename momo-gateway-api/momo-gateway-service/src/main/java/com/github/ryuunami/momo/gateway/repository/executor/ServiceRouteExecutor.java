@@ -1,8 +1,8 @@
-package com.github.ryuunami.momo.model.repository.executor;
+package com.github.ryuunami.momo.gateway.repository.executor;
 
-import com.github.ryuunami.momo.model.vo.ServiceRouteVo;
-import com.github.ryuunami.momo.model.vo.search.ServiceRoutePageSearch;
-import com.github.ryuunami.momo.model.vo.search.ServiceRouteSearch;
+import com.github.ryuunami.momo.gateway.vo.ServiceRouteVo;
+import com.github.ryuunami.momo.gateway.vo.search.ServiceRoutePageSearch;
+import com.github.ryuunami.momo.gateway.vo.search.ServiceRouteSearch;
 import org.springframework.data.web.PagedModel;
 
 import java.util.List;

@@ -5,7 +5,7 @@ import com.github.ryuunami.momo.model.entity.QRoleResourceEntity;
 import com.github.ryuunami.momo.model.entity.ResourceEntity;
 import com.github.ryuunami.momo.model.mapper.ResourceMapper;
 import com.github.ryuunami.momo.model.repository.executor.ResourceExecutor;
-import com.github.ryuunami.momo.model.utils.PageHelper;
+import com.github.ryuunami.momo.common.utils.PageHelper;
 import com.github.ryuunami.momo.model.vo.ResourceVo;
 import com.github.ryuunami.momo.model.vo.search.ResourcePageSearch;
 import com.github.ryuunami.momo.model.vo.search.ResourceSearch;

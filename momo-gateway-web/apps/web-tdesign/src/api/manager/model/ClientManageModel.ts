@@ -40,6 +40,19 @@ export interface ClientManageItem {
   createTime?: string;
   /** 更新时间 */
   updateTime?: string;
+  /** 是否已经发布 */
+  publish?: boolean
+}
+
+/**
+ * 客户端管理数据模型 (对应后端 ClientManageVo)
+ */
+export interface ClientTidyItem {
+  /** 客户端ID */
+  clientId: string;
+  /** 客户端名称 */
+  clientName: string;
+
 }
 
 /**
@@ -70,6 +83,14 @@ export type ClientManageContent = {
  */
 export type ClientManageContentList = {
   content: ClientManageItem[];
+  meta?: any;
+};
+
+/**
+ * 客户端列表返回结构
+ */
+export type ClientManageChoose = {
+  content: ClientTidyItem[];
   meta?: any;
 };
 

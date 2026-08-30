@@ -1,7 +1,7 @@
-package com.github.ryuunami.momo.model.mapper;
+package com.github.ryuunami.momo.gateway.mapper;
 
-import com.github.ryuunami.momo.model.entity.ServiceEntity;
-import com.github.ryuunami.momo.model.vo.ServiceVo;
+import com.github.ryuunami.momo.gateway.entity.ServiceEntity;
+import com.github.ryuunami.momo.gateway.vo.ServiceVo;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
