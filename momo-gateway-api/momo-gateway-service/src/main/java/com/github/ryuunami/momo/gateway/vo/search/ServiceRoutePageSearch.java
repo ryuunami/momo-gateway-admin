@@ -19,4 +19,9 @@ public class ServiceRoutePageSearch extends PageParameter {
     @Schema(description = "路由名称")
     private String routeName;
 
+    @Schema(description = "请求方法")
+    private String requestMethod;
+
+    @Schema(description = "请求路径")
+    private String requestPath;
 }

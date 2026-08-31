@@ -13,4 +13,5 @@ dependencies {
     implementation 'org.springframework.data:spring-data-commons'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation libraries.'springdoc-openapi-starter-webflux-ui'
 }

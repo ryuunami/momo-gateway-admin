@@ -16,4 +16,8 @@ public class ServicePageSearch extends PageParameter {
     @Schema(description = "服务名称")
     private String serviceName;
 
+    @Schema(title = "基础路径")
+    private String baseUrl;
+
+
 }
