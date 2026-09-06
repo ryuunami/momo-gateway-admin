@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@Table(name = "mo_service_route")
+@Table(name = "gateway_service_route")
 public class ServiceRouteEntity {
     // 服务路由ID
     @Id

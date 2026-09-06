@@ -5,23 +5,18 @@ package com.github.ryuunami.momo.gateway.utils;
  */
 public enum RedisKeyUtils {
 
-    TOKENS("EX:TOKEN:", "权限转换过滤器用于存储令牌，后面+业务ID:USERID(业务级别不加)，值为token"),
-    REL_REQ("EX:REQ:", "过滤器请求用于存储关联信息,后面+转换类型(如PS):业务ID:原值，值为目标值"),
-    REL_RES("EX:RES:", "过滤器响应用于存储关联信息,后面+转换类型(如PS):业务ID:原值，值为目标值"),
-    REL_FILTER("EX:FILTER:", "过滤器过滤消息体,后面+转换类型(如01):ORGANID:，值为对应SET结构"),
-    ROUTE("EX:ROUTE:", "子路由重写用，后面+业务ID:企业ID（token中取得的organId），值为对应子路由区划"),
-    REL_REQ_PS(REL_REQ.val() + "PS:", "过滤器请求用于存储关联信息,后面+转换类型(PS):业务ID:原值，值为目标值"),
-    REL_RES_PS(REL_RES.val() + "PS:", "过滤器响应用于存储关联信息,后面+转换类型(PS):业务ID:原值，值为目标值"),
-    REL_REQ_REGION(REL_REQ.val() + "REGION:", "过滤器请求用于存储关联信息,后面+转换类型(REGION):业务ID:原值，值为目标值"),
-    REL_RES_REGION(REL_RES.val() + "REGION:", "过滤器响应用于存储关联信息,后面+转换类型(REGION):业务ID:原值，值为目标值"),
+    TOKENS("GW:TOKEN:", "权限转换过滤器用于存储令牌，后面+服务ID，值为token"),
+    REL_CONVERT("GW:CONVERT:", "过滤器ID转换用,后面+转换类型(如PS):原ID，值为目标值"),
+    REL_CONVERT_LOCK("GW:CONLOCK:", "转换用更新锁"),
+    REL_FILTER("GW:FILTER:", "过滤器过滤消息体,后面+转换类型(如01):orgId，值为对应SET结构"),
+    REL_FILTERLOCK("GW:FILLOCK:", "过滤用更新锁"),
 
-    MESSAGES("EX:MESSAGE:", "消息存储，后面+groupId"),
+    MESSAGES("GW:MESSAGE:", "消息存储，后面+groupId"),
 
-    JWT_SINGLE_LIMTT("EX:JWT:SINGLE:", "JWT单点登录限制，后面+CLIENT_ID:USERID"),
-    JWT_LIMIT_USER("EX:JWT:USER:", "用户令牌限制，后面+CLIENT_ID:USERID"),
-    JWT_LIMIT_ALL("EX:JWT:ALL:", "客户端令牌限制，后面+CLIENT_ID"),
-    JWT_AUTH("EX:AUTH:", "资源-权限对应，用于权限认证，后面+:GET:/sys/api/vi/user/info/**");
-
+    JWT_SINGLE_LIMTT("GW:JWT:SINGLE:", "JWT单点登录限制，后面+CLIENT_ID:USERID"),
+    JWT_LIMIT_USER("GW:JWT:USER:", "用户令牌限制，后面+CLIENT_ID:USERID"),
+    JWT_LIMIT_ALL("GW:JWT:ALL:", "客户端令牌限制，后面+CLIENT_ID"),
+    JWT_AUTH("GW:AUTH:", "资源-权限对应，用于权限认证，后面+:GET:/sys/api/vi/user/info/**");
 
 
     private final String prefix;
@@ -52,6 +47,7 @@ public enum RedisKeyUtils {
     public String val() {
         return this.prefix;
     }
+
     @Override
     public String toString() {
         return this.prefix;

@@ -27,8 +27,14 @@ public class ServiceVo implements Serializable {
     @Schema(description = "基础路径")
     private String baseUrl;
 
-    @Schema(description = "权限模式，01远程调用，02固定值，03私钥生产,99或null为不处理")
+    @Schema(description = "权限模式，01远程调用（curl），02固定值，03私钥生产(oauth模块私钥),99或null为不处理")
     private String permissionMode;
+
+    @Schema(description = "权限远程调用（curl）")
+    private String permissionCurl;
+
+    @Schema(description = "权限固定值，header中，key,value形式")
+    private String permissionFix;
 
     @Schema(description = "是否启用")
     private String enable;

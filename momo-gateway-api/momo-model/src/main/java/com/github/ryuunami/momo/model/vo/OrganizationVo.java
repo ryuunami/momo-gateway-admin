@@ -41,7 +41,7 @@ public class OrganizationVo implements Serializable {
     private String orgType;
 
     @NotBlank(message = "机构类型不能为空")
-    @Schema(description = "机构类型，mo_code_organization_kind，如机关、企业等")
+    @Schema(description = "机构类型，auth_code_organization_kind，如机关、企业等")
     private String orgKind;
 
     @Schema(description = "树路径，用于快速检索所有子节点")

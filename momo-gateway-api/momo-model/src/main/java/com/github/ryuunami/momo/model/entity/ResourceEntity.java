@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "mo_resource")
+@Table(name = "auth_resource")
 @EntityListeners(AuditingEntityListener.class)
 public class ResourceEntity {
     // 资源ID

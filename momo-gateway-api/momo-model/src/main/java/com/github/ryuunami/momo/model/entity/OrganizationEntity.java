@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "mo_organization")
+@Table(name = "auth_organization")
 @EntityListeners(AuditingEntityListener.class)
 public class OrganizationEntity {
     // 机构ID
@@ -49,7 +49,7 @@ public class OrganizationEntity {
     @Column(name = "org_type", nullable = false, length = 1)
     private String orgType;
 
-    // 机构类型，mo_code_organization_kind，如机关、企业等
+    // 机构类型，auth_code_organization_kind，如机关、企业等
     @Size(max = 2)
     @Column(name = "org_kind", length = 2)
     private String orgKind;

@@ -14,7 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "mo_role_resource")
+@Table(name = "auth_role_resource")
 public class RoleResourceEntity {
 
     // 角色资源ID

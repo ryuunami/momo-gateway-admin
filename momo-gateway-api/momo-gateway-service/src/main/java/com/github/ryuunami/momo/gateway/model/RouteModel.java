@@ -2,8 +2,6 @@ package com.github.ryuunami.momo.gateway.model;
 
 import lombok.*;
 
-import java.util.List;
-
 /**
  * <TODO description class purpose>
  *
@@ -16,7 +14,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ServiceModel {
+public class RouteModel {
     private String serviceRouteId;
     private String serviceId;
     private String routeName;
