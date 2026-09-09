@@ -1,6 +1,6 @@
 package com.github.ryuunami.momo.gateway.utils;
 
-import ch.qos.logback.core.model.ParamModel;
+import com.github.ryuunami.momo.gateway.entity.*;
 import com.github.ryuunami.momo.gateway.model.RouteModel;
 import org.springframework.http.HttpHeaders;
 import org.springframework.util.StringUtils;
@@ -22,6 +22,12 @@ import java.util.List;
  */
 public class RouteUtil {
     public static String md5Info(RouteModel route) {
+        List<HeaderModel> headers = route.getHeaders();
+        List<ParamModel> params = route.getParams();
+        List<PathModel> paths = route.getPaths();
+        List<RequestModel> requests = route.getRequests();
+        List<ResponseModel> responses = route.getResponses();
+        List<FilterModel> filters = route.getFilters();
         StringBuilder md5Build = new StringBuilder(route.getServiceRouteId());
         md5Build.append(",").append(route.getServiceId())
                 .append(",").append(route.getRequestMethod())
@@ -52,6 +58,49 @@ public class RouteUtil {
         }
         if (checkStringNull(route.getLimiterClients())) {
             md5Build.append(",").append(route.getLimiterClients().toString());
+        }
+
+        if (StringUtils.hasText(route.getPermissionMode())) {
+            md5Build.append(",").append(route.getPermissionMode())
+                    .append(",").append(route.getServiceId() == null ? "" : route.getServiceId())
+                    .append(",").append(route.getPermissionFix() == null ? "" : route.getPermissionFix());
+        }
+        if (checkListNull(headers)) {
+            headers.forEach(header -> md5Build.append(",").append(header.getHeaderKey() == null ? "" : header.getHeaderKey())
+                    .append(",").append(header.getHeaderValue() == null ? "" : header.getHeaderValue()));
+        }
+        if (checkListNull(params)) {
+            params.forEach(param -> md5Build.append(",").append(param.getConvertType() == null ? "" : param.getConvertType())
+                    .append(",").append(param.getParamName() == null ? "" : param.getParamName())
+                    .append(",").append(param.getProcessMethodCode() == null ? "" : param.getProcessMethodCode())
+                    .append(",").append(param.getProcessMethodFixedValue() == null ? "" : param.getProcessMethodFixedValue()));
+        }
+        if (checkListNull(paths)) {
+            paths.forEach(path -> md5Build.append(",").append(path.getConvertType() == null ? "" : path.getConvertType())
+                    .append(",").append(path.getPathPosition() == null ? "" : path.getPathPosition())
+                    .append(",").append(path.getProcessMethodCode() == null ? "" : path.getProcessMethodCode())
+                    .append(",").append(path.getProcessMethodFixedValue() == null ? "" : path.getProcessMethodFixedValue()));
+        }
+        if (checkListNull(requests)) {
+            requests.forEach(request -> md5Build.append(",").append(request.getConvertType() == null ? "" : request.getConvertType())
+                    .append(",").append(request.getConvertPath() == null ? "" : request.getConvertPath())
+                    .append(",").append(request.getProcessMethodCode() == null ? "" : request.getProcessMethodCode())
+                    .append(",").append(request.getProcessMethodFixedValue() == null ? "" : request.getProcessMethodFixedValue()));
+        }
+        if (checkListNull(responses)) {
+            responses.forEach(response -> md5Build.append(",").append(response.getConvertType() == null ? "" : response.getConvertType())
+                    .append(",").append(response.getConvertPath() == null ? "" : response.getConvertPath())
+                    .append(",").append(response.getProcessMethodCode() == null ? "" : response.getProcessMethodCode())
+                    .append(",").append(response.getProcessMethodFixedValue() == null ? "" : response.getProcessMethodFixedValue()));
+        }
+        if (checkListNull(filters)) {
+            filters.forEach(
+                    filter -> md5Build.append(",").append(filter.getFilterType() == null ? "" : filter.getFilterType())
+                            .append(",").append(filter.getFilterHeader() == null ? "" : filter.getFilterHeader())
+                            .append(",").append(filter.getFilterPath() == null ? "" : filter.getFilterPath())
+                            .append(",").append(filter.getFilterPosition() == null ? "" : filter.getFilterPosition())
+                            .append(",").append(filter.getOrderNum() == null ? "" : filter.getOrderNum().toString())
+            );
         }
         return generateMD5(md5Build.toString());
     }
@@ -108,7 +157,7 @@ public class RouteUtil {
             if (!needHeaderKv.contains(",")) {
                 continue;
             }
-            if(!StringUtils.hasText(jsonPath)){
+            if (!StringUtils.hasText(jsonPath)) {
                 continue;
             }
             // 设置的需要的请头，如：DataFilter
@@ -138,70 +187,66 @@ public class RouteUtil {
     }
 
     public static void initRouteInfo(
-            RouteModel route
+            RouteModel route,
+            List<ServiceRouteHeaderEntity> headers,
+            List<ServiceRouteParamEntity> params,
+            List<ServiceRoutePathEntity> paths,
+            List<ServiceRouteRequestEntity> requests,
+            List<ServiceRouteResponseEntity> responses,
+            List<ServiceRouteFilterEntity> filters
     ) {
-//        if (subs != null && !subs.isEmpty()) {
-//            route.setBusinessSubs(new ArrayList<>());
-//            subs.forEach(sub -> route.getBusinessSubs().add(
-//                    BusinessSubModel.builder()
-//                            .businessSubName(sub.getBusinessSubName())
-//                            .baseUrl(sub.getBaseUrl())
-//                            .regionCode(sub.getRegionCode())
-//                            .build()
-//            ));
-//        }
-//        if (headers != null && !headers.isEmpty()) {
-//            route.setHeaders(new ArrayList<>());
-//            headers.forEach(header -> route.getHeaders().add(HeaderModel.builder()
-//                    .headerKey(header.getHeaderKey())
-//                    .headerValue(header.getHeaderValue())
-//                    .build()));
-//        }
-//        if (params != null && !params.isEmpty()) {
-//            route.setParams(new ArrayList<>());
-//            params.forEach(param -> route.getParams().add(ParamModel.builder()
-//                    .paramName(param.getParamName())
-//                    .convertType(param.getConvertType())
-//                    .processMethodCode(param.getProcessMethodCode())
-//                    .processMethodFixedValue(param.getProcessMethodFixedValue())
-//                    .build()));
-//        }
-//        if (paths != null && !paths.isEmpty()) {
-//            route.setPaths(new ArrayList<>());
-//            paths.forEach(path -> route.getPaths().add(PathModel.builder()
-//                    .pathPosition(path.getPathPosition())
-//                    .convertType(path.getConvertType())
-//                    .processMethodCode(path.getProcessMethodCode())
-//                    .processMethodFixedValue(path.getProcessMethodFixedValue())
-//                    .build()));
-//        }
-//        if (requests != null && !requests.isEmpty()) {
-//            route.setRequests(new ArrayList<>());
-//            requests.forEach(request -> route.getRequests().add(RequestModel.builder()
-//                    .convertPath(request.getConvertPath())
-//                    .convertType(request.getConvertType())
-//                    .processMethodCode(request.getProcessMethodCode())
-//                    .processMethodFixedValue(request.getProcessMethodFixedValue())
-//                    .build()));
-//        }
-//        if (responses != null && !responses.isEmpty()) {
-//            route.setResponses(new ArrayList<>());
-//            responses.forEach(response -> route.getResponses().add(ResponseModel.builder()
-//                    .convertPath(response.getConvertPath())
-//                    .convertType(response.getConvertType())
-//                    .processMethodCode(response.getProcessMethodCode())
-//                    .processMethodFixedValue(response.getProcessMethodFixedValue())
-//                    .build()));
-//        }
-//        if (filters != null && !filters.isEmpty()) {
-//            route.setFilters(new ArrayList<>());
-//            filters.forEach(filter -> route.getFilters().add(FilterModel.builder()
-//                    .filterHeader(filter.getFilterHeader())
-//                    .filterPosition(filter.getFilterPosition())
-//                    .filterType(filter.getFilterType())
-//                    .filterPath(filter.getFilterPath())
-//                    .orderNum(filter.getOrderNum())
-//                    .build()));
-//        }
+        if (headers != null && !headers.isEmpty()) {
+            route.setHeaders(new ArrayList<>());
+            headers.forEach(header -> route.getHeaders().add(HeaderModel.builder()
+                    .headerKey(header.getHeaderKey())
+                    .headerValue(header.getHeaderValue())
+                    .build()));
+        }
+        if (params != null && !params.isEmpty()) {
+            route.setParams(new ArrayList<>());
+            params.forEach(param -> route.getParams().add(ParamModel.builder()
+                    .paramName(param.getParamName())
+                    .convertType(param.getConvertType())
+                    .processMethodCode(param.getProcessMethodCode())
+                    .processMethodFixedValue(param.getProcessMethodFixedValue())
+                    .build()));
+        }
+        if (paths != null && !paths.isEmpty()) {
+            route.setPaths(new ArrayList<>());
+            paths.forEach(path -> route.getPaths().add(PathModel.builder()
+                    .pathPosition(path.getPathPosition())
+                    .convertType(path.getConvertType())
+                    .processMethodCode(path.getProcessMethodCode())
+                    .processMethodFixedValue(path.getProcessMethodFixedValue())
+                    .build()));
+        }
+        if (requests != null && !requests.isEmpty()) {
+            route.setRequests(new ArrayList<>());
+            requests.forEach(request -> route.getRequests().add(RequestModel.builder()
+                    .convertPath(request.getConvertPath())
+                    .convertType(request.getConvertType())
+                    .processMethodCode(request.getProcessMethodCode())
+                    .processMethodFixedValue(request.getProcessMethodFixedValue())
+                    .build()));
+        }
+        if (responses != null && !responses.isEmpty()) {
+            route.setResponses(new ArrayList<>());
+            responses.forEach(response -> route.getResponses().add(ResponseModel.builder()
+                    .convertPath(response.getConvertPath())
+                    .convertType(response.getConvertType())
+                    .processMethodCode(response.getProcessMethodCode())
+                    .processMethodFixedValue(response.getProcessMethodFixedValue())
+                    .build()));
+        }
+        if (filters != null && !filters.isEmpty()) {
+            route.setFilters(new ArrayList<>());
+            filters.forEach(filter -> route.getFilters().add(FilterModel.builder()
+                    .filterHeader(filter.getFilterHeader())
+                    .filterPosition(filter.getFilterPosition())
+                    .filterType(filter.getFilterType())
+                    .filterPath(filter.getFilterPath())
+                    .orderNum(filter.getOrderNum())
+                    .build()));
+        }
     }
 }

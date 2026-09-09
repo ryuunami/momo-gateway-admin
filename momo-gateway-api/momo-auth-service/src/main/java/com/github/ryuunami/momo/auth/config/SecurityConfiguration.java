@@ -361,7 +361,10 @@ public class SecurityConfiguration {
                 context.getClaims().claims((claims) -> {
                     claims.put("id", userinfo.getUserId());
                     claims.put("realName", userinfo.getRealName());
-                    claims.put("org", userinfo.getOrg());
+                    claims.put("userName", userinfo.getUserId());
+                    claims.put("orgId", userinfo.getOrg().getOrgId());
+                    claims.put("orgName", userinfo.getOrg().getOrgCode());
+                    claims.put("orgCode", userinfo.getOrg().getOrgCode());
                     claims.put("authorities", authorities);
                 });
             }

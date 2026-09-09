@@ -13,4 +13,6 @@ public interface ServiceRouteRequestRepository extends ReactiveCrudRepository<Se
 
     Flux<ServiceRouteRequestEntity> findByServiceRouteId(String serviceRouteId);
 
+    Flux<ServiceRouteRequestEntity> findByServiceRouteIdAndEnable(String serviceRouteId, String enable);
+
 }

@@ -22,5 +22,4 @@ public class OrgInfo implements Serializable {
     private String orgId;
     private String orgName;
     private String orgCode;
-    private String orgKind;
 }

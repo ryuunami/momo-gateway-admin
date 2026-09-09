@@ -55,7 +55,7 @@ public class ServiceRouteFilterEntity {
     // 序号
     @Size(max = 2000)
     @Column(value = "order_num")
-    private String orderNum;
+    private Integer orderNum;
 
     // 是否启用
     @Size(max = 1)

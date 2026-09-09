@@ -29,7 +29,7 @@ public interface ServiceRouteExecutor extends BaseExecutor<ServiceRouteEntity> {
      *
      * @return 路由接口列表
      */
-    Flux<RouteModel> getInterfaces();
+    Flux<RouteModel> getRoutes();
 
     /**
      * 根据服务路由ID获取路由接口信息
@@ -37,6 +37,6 @@ public interface ServiceRouteExecutor extends BaseExecutor<ServiceRouteEntity> {
      * @param serviceRouteId 服务路由ID
      * @return 路由接口信息
      */
-    Mono<RouteModel> getInterfaceById(String serviceRouteId);
+    Mono<RouteModel> getRouteById(String serviceRouteId);
 
 }

@@ -37,7 +37,7 @@ public class ServiceRouteFilterVo implements Serializable {
     private String filterPath;
 
     @Schema(description = "序号")
-    private String orderNum;
+    private Integer orderNum;
 
     @Schema(description = "是否启用")
     private String enable;

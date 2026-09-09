@@ -54,7 +54,7 @@ public class ServiceRouteExecutorImpl
     }
 
     @Override
-    public Flux<RouteModel> getInterfaces() {
+    public Flux<RouteModel> getRoutes() {
         return r2dbcEntityTemplate.select(ServiceEntity.class)
                 .matching(Query.query(Criteria.where("enable").is("1")))
                 .all()
@@ -73,7 +73,7 @@ public class ServiceRouteExecutorImpl
     }
 
     @Override
-    public Mono<RouteModel> getInterfaceById(String serviceRouteId) {
+    public Mono<RouteModel> getRouteById(String serviceRouteId) {
         return r2dbcEntityTemplate.select(ServiceRouteEntity.class)
                 .matching(Query.query(Criteria.where("serviceRouteId").is(serviceRouteId)))
                 .one()

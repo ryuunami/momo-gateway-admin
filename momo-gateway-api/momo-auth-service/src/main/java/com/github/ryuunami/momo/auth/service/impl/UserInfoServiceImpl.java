@@ -45,7 +45,6 @@ public class UserInfoServiceImpl implements UserInfoService {
                 .orgId(organ.getOrgId())
                 .orgCode(organ.getOrgCode())
                 .orgName(organ.getOrgName())
-                .orgKind(organ.getOrgKind())
                 .build();
         return UserInfo.builder()
                 .userId(user.getUserId())
