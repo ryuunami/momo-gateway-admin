@@ -1,7 +1,19 @@
 package com.github.ryuunami.momo.gateway.config;
 
+import com.github.ryuunami.momo.gateway.filter.*;
+import com.github.ryuunami.momo.gateway.service.AuthorityService;
+import com.github.ryuunami.momo.gateway.service.GatewayCacheService;
+import com.github.ryuunami.momo.gateway.utils.CustomKeyValueConverter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cloud.gateway.config.conditional.ConditionalOnEnabledFilter;
+import org.springframework.cloud.gateway.filter.factory.rewrite.MessageBodyDecoder;
+import org.springframework.cloud.gateway.filter.factory.rewrite.MessageBodyEncoder;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
+import org.springframework.http.codec.ServerCodecConfigurer;
+
+import java.util.Set;
 
 /**
  * <TODO description class purpose>
@@ -14,109 +26,75 @@ import org.springframework.context.annotation.Configuration;
 @RequiredArgsConstructor
 public class GatewayRouteConfig {
 
-//    private final ReactiveStringRedisTemplate reactiveStringRedisTemplate;
-//
-//    private final AuthorityService authorityService;
-//
-//    private final ExchangeCacheService exchangeCacheService;
-//
-//    @Bean
-//    public CustomKeyValueConverter customKeyValueConverter() {
-//        return new CustomKeyValueConverter();
-//    }
-//
-//    @Bean
-//    @ConditionalOnEnabledFilter
-//    public CustomModifyRequestBodyGatewayFilterFactory customModifyRequestBodyGatewayFilterFactory() {
-//        return new CustomModifyRequestBodyGatewayFilterFactory(exchangeCacheService);
-//    }
-//
-//    @Bean
-//    @ConditionalOnEnabledFilter
-//    public CustomModifyResponseBodyGatewayFilterFactory customModifyResponseBodyGatewayFilterFactory(
-//            ServerCodecConfigurer codecConfigurer, Set<MessageBodyDecoder> bodyDecoders,
-//            Set<MessageBodyEncoder> bodyEncoders) {
-//        return new CustomModifyResponseBodyGatewayFilterFactory(codecConfigurer.getReaders(),
-//                bodyDecoders,
-//                bodyEncoders,
-//                exchangeCacheService);
-//    }
-//
-//    @Bean
-//    @ConditionalOnEnabledFilter
-//    public CustomRewritePathGatewayFilterFactory customRewritePathGatewayFilterFactory() {
-//        return new CustomRewritePathGatewayFilterFactory(exchangeCacheService);
-//    }
-//
-//    @Bean
-//    @ConditionalOnEnabledFilter
-//    public CustomModifyRequestParameterGatewayFilterFactory customModifyRequestParameterGatewayFilterFactory() {
-//        return new CustomModifyRequestParameterGatewayFilterFactory(exchangeCacheService);
-//    }
-//
-//    @Bean
-//    @ConditionalOnEnabledFilter
-//    public CustomModifyRequestHeaderGatewayFilterFactory customModifyRequestHeaderGatewayFilterFactory() {
-//        return new CustomModifyRequestHeaderGatewayFilterFactory();
-//    }
-//
-//    @Bean
-//    @ConditionalOnEnabledFilter
-//    public CustomModifyAuthorizationGatewayFilterFactory customModifyAuthorizationGatewayFilterFactory() {
-//        return new CustomModifyAuthorizationGatewayFilterFactory(reactiveStringRedisTemplate, authorityService);
-//    }
-//
-//    @Bean
-//    @ConditionalOnEnabledFilter
-//    public CustomSubRouteGatewayFilterFactory customSubRouteGatewayFilterFactory() {
-//        return new CustomSubRouteGatewayFilterFactory(reactiveStringRedisTemplate);
-//    }
-//
-//
-//    @Bean
-//    @ConditionalOnEnabledFilter
-//    public CustomFilterResponseBodyGatewayFilterFactory customFilterResponseBodyGatewayFilterFactory(
-//            ServerCodecConfigurer codecConfigurer,
-//            Set<MessageBodyDecoder> bodyDecoders,
-//            Set<MessageBodyEncoder> bodyEncoders) {
-//        return new CustomFilterResponseBodyGatewayFilterFactory(codecConfigurer.getReaders(),
-//                bodyDecoders,
-//                bodyEncoders,
-//                exchangeCacheService);
-//    }
-//
-//    @Bean
-//    @ConditionalOnEnabledFilter
-//    public CustomFilterRequestParameterGatewayFilterFactory customFilterRequestParameterGatewayFilterFactory() {
-//        return new CustomFilterRequestParameterGatewayFilterFactory(exchangeCacheService);
-//    }
+    private final ReactiveStringRedisTemplate reactiveStringRedisTemplate;
 
-    //    @Bean
-//    public RouteLocator routes(RouteLocatorBuilder builder) {
-//        RouteLocator build = builder.routes()
-//                .route("zhps-core-service", r -> r.path("/zhps/**")
-//                        .filters(f -> f
-////                                .modifyRequestBody(String.class, String.class, MediaType.APPLICATION_JSON_VALUE,
-////                                        (exchange, s) -> {
-////                                            JSONObject jsonObject = JSONObject.parseObject(s);
-////                                            if (jsonObject.containsKey("productsName")) {
-////                                                jsonObject.put("productsName", "JINZI");
-////                                            }
-////                                            return Mono.just(jsonObject.toJSONString());
-////                                        }
-////                                )
-//                                        .modifyResponseBody(String.class, String.class,
-//                                                (exchange, s) -> {
-//                                                    JSONObject jsonObject = JSONObject.parseObject(s);
-//                                                    if (jsonObject.containsKey("productsName")) {
-//                                                        jsonObject.put("productsName", "JINZI1");
-//                                                    }
-//                                                    return Mono.just(jsonObject.toJSONString());
-//                                                })
-//                                        .addRequestHeader("X-DDS", "LLL")
-//                        )
-//                        .uri("http://192.168.1.40:17521"))
-//                .build();
-//        return build;
-//    }
+    private final AuthorityService authorityService;
+
+    private final GatewayCacheService gatewayCacheService;
+
+    @Bean
+    public CustomKeyValueConverter customKeyValueConverter() {
+        return new CustomKeyValueConverter();
+    }
+
+    @Bean
+    @ConditionalOnEnabledFilter
+    public CustomModifyRequestBodyGatewayFilterFactory customModifyRequestBodyGatewayFilterFactory() {
+        return new CustomModifyRequestBodyGatewayFilterFactory(gatewayCacheService);
+    }
+
+    @Bean
+    @ConditionalOnEnabledFilter
+    public CustomModifyResponseBodyGatewayFilterFactory customModifyResponseBodyGatewayFilterFactory(
+            ServerCodecConfigurer codecConfigurer, Set<MessageBodyDecoder> bodyDecoders,
+            Set<MessageBodyEncoder> bodyEncoders) {
+        return new CustomModifyResponseBodyGatewayFilterFactory(codecConfigurer.getReaders(),
+                bodyDecoders,
+                bodyEncoders,
+                gatewayCacheService);
+    }
+
+    @Bean
+    @ConditionalOnEnabledFilter
+    public CustomRewritePathGatewayFilterFactory customRewritePathGatewayFilterFactory() {
+        return new CustomRewritePathGatewayFilterFactory(gatewayCacheService);
+    }
+
+    @Bean
+    @ConditionalOnEnabledFilter
+    public CustomModifyRequestParameterGatewayFilterFactory customModifyRequestParameterGatewayFilterFactory() {
+        return new CustomModifyRequestParameterGatewayFilterFactory(gatewayCacheService);
+    }
+
+    @Bean
+    @ConditionalOnEnabledFilter
+    public CustomModifyRequestHeaderGatewayFilterFactory customModifyRequestHeaderGatewayFilterFactory() {
+        return new CustomModifyRequestHeaderGatewayFilterFactory();
+    }
+
+    @Bean
+    @ConditionalOnEnabledFilter
+    public CustomModifyAuthorizationGatewayFilterFactory customModifyAuthorizationGatewayFilterFactory() {
+        return new CustomModifyAuthorizationGatewayFilterFactory(reactiveStringRedisTemplate, authorityService);
+    }
+
+
+    @Bean
+    @ConditionalOnEnabledFilter
+    public CustomFilterResponseBodyGatewayFilterFactory customFilterResponseBodyGatewayFilterFactory(
+            ServerCodecConfigurer codecConfigurer,
+            Set<MessageBodyDecoder> bodyDecoders,
+            Set<MessageBodyEncoder> bodyEncoders) {
+        return new CustomFilterResponseBodyGatewayFilterFactory(codecConfigurer.getReaders(),
+                bodyDecoders,
+                bodyEncoders,
+                gatewayCacheService);
+    }
+
+    @Bean
+    @ConditionalOnEnabledFilter
+    public CustomFilterRequestParameterGatewayFilterFactory customFilterRequestParameterGatewayFilterFactory() {
+        return new CustomFilterRequestParameterGatewayFilterFactory(gatewayCacheService);
+    }
+
 }

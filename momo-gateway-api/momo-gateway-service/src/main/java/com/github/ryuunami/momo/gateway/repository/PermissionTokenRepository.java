@@ -12,6 +12,8 @@ public interface PermissionTokenRepository extends ReactiveCrudRepository<Permis
 
     Flux<PermissionTokenEntity> findByEnable(String enable);
 
-    Mono<PermissionTokenEntity> findByServiceId(String serviceId);
+    Flux<PermissionTokenEntity> findByServiceId(String serviceId);
+
+    Mono<PermissionTokenEntity> findFirstByServiceId(String serviceId);
 
 }
