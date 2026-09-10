@@ -49,4 +49,7 @@ public class ServiceVo implements Serializable {
 
     @Schema(description = "操作人")
     private String operateUser;
+
+    @Schema(title = "业务服务令牌配置")
+    private PermissionTokenVo permissionTokenVo;
 }
