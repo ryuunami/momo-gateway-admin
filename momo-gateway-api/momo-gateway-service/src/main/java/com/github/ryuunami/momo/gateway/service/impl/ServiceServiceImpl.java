@@ -130,17 +130,30 @@ public class ServiceServiceImpl implements ServiceService {
 
     @Override
     public Mono<PermissionTokenVo> findTokenByServiceId(String serviceId) {
-        return null;
+        return permissionTokenRepository.findFirstByServiceId(serviceId)
+                .flatMap(permissionToken -> Mono.just(PermissionTokenMapper.INSTANCE.toVO(permissionToken)));
     }
 
     @Override
-    public Mono<PermissionTokenVo> findTokenByExchangeTokenId(String exchangeTokenId) {
-        return null;
+    public Mono<PermissionTokenVo> findTokenByPermissionTokenId(String permissionTokenId) {
+        return permissionTokenRepository.findById(permissionTokenId)
+                .flatMap(permissionToken -> Mono.just(PermissionTokenMapper.INSTANCE.toVO(permissionToken)))
+                .switchIfEmpty(Mono.error(new CommonResourceNotFoundException("未找到此业务服务令牌信息")));
     }
 
     @Override
     public Mono<PermissionTokenVo> addToken(PermissionTokenVo tokenVo) throws CommonUnprocessableEntityException {
-        return null;
+        return permissionTokenRepository.findFirstByServiceId(tokenVo.getServiceId())
+                .flatMap(_ -> Mono.error(new CommonUnprocessableEntityException("该业务系统已存在令牌信息，不能新增")))
+                .switchIfEmpty(Mono.defer(() -> {
+                            tokenVo.setPermissionTokenId(UuidUtil.get32UUID());
+                            return tokenUser.getUserInfo().flatMap(userinfo -> {
+                                PermissionTokenEntity permissionToken = PermissionTokenMapper.INSTANCE.toEntity(tokenVo);
+                                permissionToken.setOperateUser(userinfo.getUserId());
+                                return permissionTokenRepository.save(permissionToken).then(Mono.just(PermissionTokenMapper.INSTANCE.toVO(permissionToken)));
+                            });
+                        })
+                ).then(Mono.just(tokenVo));
     }
 
     @Override

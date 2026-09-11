@@ -93,7 +93,7 @@ public interface ServiceService {
      * @param exchangeTokenId
      * @return reactor.core.publisher.Mono<cn.com.eui.exchange.gateway.vo.PermissionTokenVo>
      */
-    Mono<PermissionTokenVo> findTokenByExchangeTokenId(String exchangeTokenId);
+    Mono<PermissionTokenVo> findTokenByPermissionTokenId(String exchangeTokenId);
 
     /**
      * 增加业务系统令牌信息
