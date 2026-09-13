@@ -12,7 +12,7 @@ import com.github.ryuunami.momo.gateway.mapper.ServiceMapper;
 import com.github.ryuunami.momo.gateway.repository.PermissionTokenRepository;
 import com.github.ryuunami.momo.gateway.repository.ServiceRepository;
 import com.github.ryuunami.momo.gateway.repository.ServiceRouteRepository;
-import com.github.ryuunami.momo.gateway.service.ServiceService;
+import com.github.ryuunami.momo.gateway.service.ConfServiceService;
 import com.github.ryuunami.momo.gateway.utils.TokenUser;
 import com.github.ryuunami.momo.gateway.vo.PermissionTokenVo;
 import com.github.ryuunami.momo.gateway.vo.ServiceVo;
@@ -25,7 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Mono;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -34,7 +33,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ServiceServiceImpl implements ServiceService {
+public class ConfServiceServiceImpl implements ConfServiceService {
 
     private final ServiceRepository serviceRepository;
     private final ServiceRouteRepository serviceRouteRepository;
@@ -158,11 +157,16 @@ public class ServiceServiceImpl implements ServiceService {
 
     @Override
     public Mono<PermissionTokenVo> saveToken(PermissionTokenVo tokenVo) throws CommonBadRequestException {
-        return null;
+        return permissionTokenRepository.findById(tokenVo.getPermissionTokenId())
+                .flatMap(tk -> tokenUser.getUserInfo().flatMap(userinfo -> {
+                    PermissionTokenMapper.INSTANCE.updateEntity(tokenVo, tk);
+                    tk.setOperateUser(userinfo.getUserId());
+                    return permissionTokenRepository.save(tk).flatMap(v -> Mono.just(tokenVo));
+                })).switchIfEmpty(Mono.error(new CommonResourceNotFoundException("未找到该业务服务令牌")));
     }
 
     @Override
-    public Mono<Void> deleteToken(String exchangeTokenId) {
-        return null;
+    public Mono<Void> deleteToken(String permissionTokenId) {
+        return permissionTokenRepository.deleteById(permissionTokenId);
     }
 }

@@ -5,8 +5,6 @@ import com.github.ryuunami.momo.common.exception.CommonUnprocessableEntityExcept
 import com.github.ryuunami.momo.gateway.vo.PermissionTokenVo;
 import com.github.ryuunami.momo.gateway.vo.ServiceVo;
 import com.github.ryuunami.momo.gateway.vo.search.ServicePageSearch;
-import com.github.ryuunami.momo.gateway.vo.search.ServiceSearch;
-import org.springframework.data.domain.Page;
 import org.springframework.data.web.PagedModel;
 import reactor.core.publisher.Mono;
 
@@ -18,7 +16,7 @@ import java.util.List;
  *
  * @author ryuunami
  */
-public interface ServiceService {
+public interface ConfServiceService {
 
     /**
      * 根据业务系统ID查询业务系统信息

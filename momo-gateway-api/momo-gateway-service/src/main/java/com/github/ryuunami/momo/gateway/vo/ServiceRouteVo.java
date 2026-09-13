@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 业务系统服务路由 VO
@@ -23,6 +24,12 @@ public class ServiceRouteVo implements Serializable {
 
     @Schema(description = "服务ID")
     private String serviceId;
+
+    @Schema(description = "服务名称")
+    private String serviceName;
+
+    @Schema(description = "服务路径")
+    private String baseUrl;
 
     @Schema(description = "路由名称")
     private String routeName;
@@ -82,4 +89,23 @@ public class ServiceRouteVo implements Serializable {
 
     @Schema(description = "操作人")
     private String operateUser;
+
+    @Schema(title = "请求头转换信息")
+    private List<ServiceRouteHeaderVo> headers;
+
+    @Schema(title = "请求路径转换信息")
+    private List<ServiceRoutePathVo> paths;
+
+    @Schema(title = "请求参数转换信息")
+    private List<ServiceRouteParamVo> params;
+
+    @Schema(title = "请求体转换信息")
+    private List<ServiceRouteRequestVo> requests;
+
+    @Schema(title = "响应体转换信息")
+    private List<ServiceRouteResponseVo> responses;
+
+    @Schema(title = "过滤信息")
+    private List<ServiceRouteFilterVo> filters;
+
 }
