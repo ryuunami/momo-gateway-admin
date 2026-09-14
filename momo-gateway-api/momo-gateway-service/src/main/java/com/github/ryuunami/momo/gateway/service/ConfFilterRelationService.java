@@ -46,7 +46,7 @@ public interface ConfFilterRelationService {
      * @param relations
      * @return reactor.core.publisher.Mono<cn.com.eui.exchange.gateway.vo.FilterRelationVo>
      */
-    Mono<Void> updateOrganFilterRelation(FilterRelationOrgVo relations)
+    Mono<Void> updateOrgFilterRelation(FilterRelationOrgVo relations)
             throws CommonBadRequestException;
 
     /**

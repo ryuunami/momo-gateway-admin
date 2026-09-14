@@ -2,6 +2,7 @@ package com.github.ryuunami.momo.gateway.entity;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
@@ -18,6 +19,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Table(name = "gateway_filter_relation")
+@Builder
 public class FilterRelationEntity {
 
     // 过滤关联ID
