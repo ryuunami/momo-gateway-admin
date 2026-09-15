@@ -1,5 +1,6 @@
 package com.github.ryuunami.momo.gateway.controller;
 
+import com.github.ryuunami.momo.common.utils.ResponseFlux;
 import com.github.ryuunami.momo.gateway.service.GatewayCacheService;
 import com.github.ryuunami.momo.gateway.service.ResourceRoleService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,29 +29,26 @@ public class GatewayCacheController {
     @Operation(summary = "初始化转换缓存信息", description = "初始化转换缓存信息")
     @PostMapping("/init/convert")
     public Mono<ResponseEntity<Void>> initConvertCache() {
-        return gatewayCacheService.addConvertCache()
-                .then(Mono.defer(() -> Mono.just(ResponseEntity.noContent().build())));
+        return ResponseFlux.noContent(gatewayCacheService.addConvertCache());
     }
 
     @Operation(summary = "删除业务系统令牌缓存", description = "删除业务系统令牌缓存")
     @DeleteMapping("/business/token/{businessId}")
-    public Mono<ResponseEntity<?>> deleteBusinessTokenCache(
+    public Mono<ResponseEntity<Void>> deleteBusinessTokenCache(
             @Parameter(description = "业务系统ID") @PathVariable String businessId
     ) {
-        return gatewayCacheService.removeServiceTokenCache(businessId)
-                .then(Mono.defer(() -> Mono.just(ResponseEntity.noContent().build())));
+        return ResponseFlux.noContent(gatewayCacheService.removeServiceTokenCache(businessId));
     }
 
     @Operation(summary = "初始化Filter缓存信息", description = "初始化区划存信息到Filter")
     @PostMapping("/init/filter")
-    public Mono<ResponseEntity<?>> initFilterCache() {
-        return gatewayCacheService.addFilterCache()
-                .then(Mono.defer(() -> Mono.just(ResponseEntity.noContent().build())));
+    public Mono<ResponseEntity<Void>> initFilterCache() {
+        return ResponseFlux.noContent(gatewayCacheService.addFilterCache());
     }
 
     @Operation(summary = "更新权限缓存", description = "更新权限缓存")
     @GetMapping("/reload/res/auth")
-    public Mono<Void> reloadResAuth() {
-        return resourceRoleService.addUrlAndRoleToRedis();
+    public Mono<ResponseEntity<Void>> reloadResAuth() {
+        return ResponseFlux.noContent(resourceRoleService.addUrlAndRoleToRedis());
     }
 }
