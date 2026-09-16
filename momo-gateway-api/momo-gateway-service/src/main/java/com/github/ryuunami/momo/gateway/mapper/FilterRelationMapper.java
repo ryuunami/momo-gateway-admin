@@ -11,7 +11,7 @@ import org.mapstruct.factory.Mappers;
 import java.util.List;
 
 /**
- * 过滤用机构对应业务信息 MapStruct 映射器
+ * 过滤关联关系 MapStruct 映射器
  */
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface FilterRelationMapper {
@@ -23,7 +23,6 @@ public interface FilterRelationMapper {
     FilterRelationEntity toEntity(FilterRelationVo vo);
 
     @Mapping(target = "filterRelationId", ignore = true)
-    @Mapping(target = "createTime", ignore = true)
     void updateEntity(FilterRelationVo vo, @MappingTarget FilterRelationEntity entity);
 
     List<FilterRelationVo> toVOList(List<FilterRelationEntity> entityList);

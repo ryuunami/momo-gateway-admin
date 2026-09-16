@@ -3,9 +3,11 @@ package com.github.ryuunami.momo.gateway.service.impl;
 import com.alibaba.fastjson2.JSON;
 import com.github.ryuunami.momo.common.exception.CommonConflictException;
 import com.github.ryuunami.momo.gateway.entity.ConvertRelationEntity;
+import com.github.ryuunami.momo.gateway.entity.FilterEntity;
 import com.github.ryuunami.momo.gateway.entity.FilterRelationEntity;
 import com.github.ryuunami.momo.gateway.repository.ConvertRelationRepository;
 import com.github.ryuunami.momo.gateway.repository.FilterRelationRepository;
+import com.github.ryuunami.momo.gateway.repository.FilterRepository;
 import com.github.ryuunami.momo.gateway.service.GatewayCacheService;
 import com.github.ryuunami.momo.gateway.utils.RedisCacheTimeUtils;
 import com.github.ryuunami.momo.gateway.utils.RedisKeyUtils;
@@ -41,6 +43,7 @@ public class GatewayCacheServiceImpl implements GatewayCacheService {
     private static final int DELETE_BATCH_SIZE = 100;
 
     private final ConvertRelationRepository convertRelationRepository;
+    private final FilterRepository filterRepository;
     private final FilterRelationRepository filterRelationRepository;
     private final ReactiveStringRedisTemplate reactiveStringRedisTemplate;
 
@@ -62,14 +65,40 @@ public class GatewayCacheServiceImpl implements GatewayCacheService {
 
     @Override
     public Mono<Void> addFilterCache() {
-        Mono<List<FilterRelationEntity>> filterMono = filterRelationRepository.findByEnable("1").collectList();
-        return filterMono.flatMap(filterList -> {
-            Map<String, Set<String>> filterMap = filterList.stream()
-                    .collect(Collectors.groupingBy(
-                            v -> RedisKeyUtils.REL_FILTER.val() + v.getFilterType() + ":" + v.getOrgId(),
-                            Collectors.mapping(FilterRelationEntity::getRelationId, Collectors.toSet())));
-            return redisFilterSave(RedisKeyUtils.REL_FILTER.val(), filterMap);
-        });
+        return filterRepository.findByEnable("1")
+                .collectList()
+                .flatMap(filterList -> {
+                    if (filterList.isEmpty()) {
+                        return redisFilterSave(RedisKeyUtils.REL_FILTER.val(), Collections.emptyMap());
+                    }
+                    List<String> filterIds = filterList.stream()
+                            .map(FilterEntity::getFilterId)
+                            .toList();
+                    Map<String, FilterEntity> filterEntityMap = filterList.stream()
+                            .collect(Collectors.toMap(FilterEntity::getFilterId, f -> f, (f1, _) -> f1));
+
+                    return filterRelationRepository.findByFilterIdIn(filterIds)
+                            .collectList()
+                            .flatMap(relationList -> {
+                                Map<String, Set<String>> filterMap = filterList.stream()
+                                        .collect(Collectors.toMap(
+                                                f -> RedisKeyUtils.REL_FILTER.val() + f.getFilterType() + ":" + f.getOrgId(),
+                                                _ -> new HashSet<>(),
+                                                (s1, s2) -> {
+                                                    s1.addAll(s2);
+                                                    return s1;
+                                                }
+                                        ));
+                                for (FilterRelationEntity relation : relationList) {
+                                    FilterEntity filter = filterEntityMap.get(relation.getFilterId());
+                                    if (filter != null) {
+                                        String key = RedisKeyUtils.REL_FILTER.val() + filter.getFilterType() + ":" + filter.getOrgId();
+                                        filterMap.computeIfAbsent(key, _ -> new HashSet<>()).add(relation.getRelationId());
+                                    }
+                                }
+                                return redisFilterSave(RedisKeyUtils.REL_FILTER.val(), filterMap);
+                            });
+                });
     }
 
     @Override

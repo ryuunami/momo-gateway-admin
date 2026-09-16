@@ -1,32 +1,29 @@
 package com.github.ryuunami.momo.gateway.repository;
 
 import com.github.ryuunami.momo.gateway.entity.FilterRelationEntity;
-import com.github.ryuunami.momo.gateway.repository.executor.FilterRelationExecutor;
 import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.Collection;
+
 /**
- * 过滤用机构对应业务信息 Repository
+ * 过滤关联关系 Repository
  */
 public interface FilterRelationRepository
-        extends ReactiveCrudRepository<FilterRelationEntity, String>,
-        FilterRelationExecutor {
+        extends ReactiveCrudRepository<FilterRelationEntity, String> {
 
-    Flux<FilterRelationEntity> findByEnable(String enable);
+    Flux<FilterRelationEntity> findByFilterId(String filterId);
 
-    Flux<FilterRelationEntity> findByOrgId(String orgId);
+    Flux<FilterRelationEntity> findByFilterIdIn(Collection<String> filterIds);
 
-    Flux<FilterRelationEntity> findByFilterType(String filterType);
+    Mono<Void> deleteByFilterId(String filterId);
 
-    Mono<Boolean> existsByOrgIdAndFilterTypeAndRelationId(String organId,
-                                                          String relationType,
-                                                          String relationId);
+    Mono<Void> deleteByFilterIdIn(Collection<String> filterIds);
 
-    Mono<Boolean> existsByOrgIdAndFilterTypeAndRelationIdAndFilterRelationIdNot(
-            String organId, String relationType, String relationId, String organRelationId);
+    Mono<Boolean> existsByFilterIdAndRelationId(String filterId, String relationId);
 
-    Mono<Void> deleteByOrgIdAndFilterType(String organId, String filterType);
-
+    Mono<Boolean> existsByFilterIdAndRelationIdAndFilterRelationIdNot(
+            String filterId, String relationId, String filterRelationId);
 
 }
