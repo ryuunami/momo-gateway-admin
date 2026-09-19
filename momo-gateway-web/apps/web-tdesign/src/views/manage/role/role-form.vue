@@ -120,7 +120,7 @@ const [Form, formApi] = useVbenForm({
       },
       defaultValue: '0',
       fieldName: 'isPublic',
-      help: '公有角色写入token，私有角色仅属于当前登录客户端才写入',
+      help: '公有角色可分配所有资源，可写入token，私有角色按客户端选资源',
       label: '公有角色',
     },
     {
