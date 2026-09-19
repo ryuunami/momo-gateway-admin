@@ -152,6 +152,7 @@ public class ConfServiceServiceImpl implements ConfServiceService {
                             tokenVo.setPermissionTokenId(UuidUtil.get32UUID());
                             return tokenUser.getUserInfo().flatMap(userinfo -> {
                                 PermissionTokenEntity permissionToken = PermissionTokenMapper.INSTANCE.toEntity(tokenVo);
+                                permissionToken.setCreateTime(LocalDateTime.now());
                                 permissionToken.setOperateUser(userinfo.getUserId());
                                 return permissionTokenRepository.insert(permissionToken).then(Mono.just(PermissionTokenMapper.INSTANCE.toVO(permissionToken)));
                             });
