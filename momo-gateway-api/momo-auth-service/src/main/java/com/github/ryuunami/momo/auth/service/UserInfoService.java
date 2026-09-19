@@ -4,8 +4,8 @@ package com.github.ryuunami.momo.auth.service;
 
 
 import com.github.ryuunami.momo.auth.model.UserInfo;
-import com.github.ryuunami.momo.model.entity.ResourceEntity;
-import com.github.ryuunami.momo.model.entity.RoleEntity;
+import com.github.ryuunami.momo.auth.entity.ResourceEntity;
+import com.github.ryuunami.momo.auth.entity.RoleEntity;
 
 import java.util.List;
 

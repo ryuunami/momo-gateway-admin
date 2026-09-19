@@ -1,10 +1,10 @@
 package com.github.ryuunami.momo.auth.service;
 
-import com.github.ryuunami.momo.model.vo.AsyncTreeVo;
-import com.github.ryuunami.momo.model.vo.OrganizationVo;
-import com.github.ryuunami.momo.model.vo.TreeListVo;
-import com.github.ryuunami.momo.model.vo.search.OrganizationPageSearch;
-import com.github.ryuunami.momo.model.vo.search.OrganizationSearch;
+import com.github.ryuunami.momo.auth.vo.AsyncTreeVo;
+import com.github.ryuunami.momo.auth.vo.OrganizationVo;
+import com.github.ryuunami.momo.auth.vo.TreeListVo;
+import com.github.ryuunami.momo.auth.vo.search.OrganizationPageSearch;
+import com.github.ryuunami.momo.auth.vo.search.OrganizationSearch;
 import org.springframework.data.web.PagedModel;
 
 import java.util.List;

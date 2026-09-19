@@ -1,9 +1,9 @@
 package com.github.ryuunami.momo.auth.service;
 
-import com.github.ryuunami.momo.model.vo.ClientManageVo;
-import com.github.ryuunami.momo.model.vo.ClientTidyVo;
-import com.github.ryuunami.momo.model.vo.search.ClientManagePageSearch;
-import com.github.ryuunami.momo.model.vo.search.ClientManageSearch;
+import com.github.ryuunami.momo.auth.vo.ClientManageVo;
+import com.github.ryuunami.momo.auth.vo.ClientTidyVo;
+import com.github.ryuunami.momo.auth.vo.search.ClientManagePageSearch;
+import com.github.ryuunami.momo.auth.vo.search.ClientManageSearch;
 import org.springframework.data.web.PagedModel;
 
 import java.util.List;

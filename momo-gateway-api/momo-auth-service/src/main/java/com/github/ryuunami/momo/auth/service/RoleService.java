@@ -1,9 +1,9 @@
 package com.github.ryuunami.momo.auth.service;
 
-import com.github.ryuunami.momo.model.vo.RoleTidyVo;
-import com.github.ryuunami.momo.model.vo.RoleVo;
-import com.github.ryuunami.momo.model.vo.search.RolePageSearch;
-import com.github.ryuunami.momo.model.vo.search.RoleSearch;
+import com.github.ryuunami.momo.auth.vo.RoleTidyVo;
+import com.github.ryuunami.momo.auth.vo.RoleVo;
+import com.github.ryuunami.momo.auth.vo.search.RolePageSearch;
+import com.github.ryuunami.momo.auth.vo.search.RoleSearch;
 import org.springframework.data.web.PagedModel;
 
 import java.util.List;

@@ -3,20 +3,19 @@ package com.github.ryuunami.momo.auth.service.impl;
 import com.github.ryuunami.momo.auth.model.OrgInfo;
 import com.github.ryuunami.momo.auth.model.UserInfo;
 import com.github.ryuunami.momo.auth.service.UserInfoService;
-import com.github.ryuunami.momo.model.entity.OrganizationEntity;
-import com.github.ryuunami.momo.model.entity.ResourceEntity;
-import com.github.ryuunami.momo.model.entity.RoleEntity;
-import com.github.ryuunami.momo.model.entity.UserEntity;
-import com.github.ryuunami.momo.model.repository.OrganizationRepository;
-import com.github.ryuunami.momo.model.repository.ResourceRepository;
-import com.github.ryuunami.momo.model.repository.RoleRepository;
-import com.github.ryuunami.momo.model.repository.UserRepository;
+import com.github.ryuunami.momo.auth.entity.OrganizationEntity;
+import com.github.ryuunami.momo.auth.entity.ResourceEntity;
+import com.github.ryuunami.momo.auth.entity.RoleEntity;
+import com.github.ryuunami.momo.auth.entity.UserEntity;
+import com.github.ryuunami.momo.auth.repository.OrganizationRepository;
+import com.github.ryuunami.momo.auth.repository.ResourceRepository;
+import com.github.ryuunami.momo.auth.repository.RoleRepository;
+import com.github.ryuunami.momo.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 

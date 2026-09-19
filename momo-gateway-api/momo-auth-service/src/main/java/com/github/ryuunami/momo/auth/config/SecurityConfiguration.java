@@ -18,7 +18,6 @@ import com.github.ryuunami.momo.auth.config.provide.password.CustomUsernamePassw
 import com.github.ryuunami.momo.auth.config.provide.password.CustomUsernamePasswordAuthenticationProvider;
 import com.github.ryuunami.momo.auth.model.UserInfo;
 import com.github.ryuunami.momo.auth.service.UserInfoService;
-import com.github.ryuunami.momo.model.entity.RoleEntity;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
@@ -36,7 +35,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
 import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;

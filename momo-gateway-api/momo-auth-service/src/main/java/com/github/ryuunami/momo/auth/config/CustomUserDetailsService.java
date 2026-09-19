@@ -2,9 +2,9 @@ package com.github.ryuunami.momo.auth.config;
 
 import com.github.ryuunami.momo.auth.model.UserInfo;
 import com.github.ryuunami.momo.auth.service.UserInfoService;
-import com.github.ryuunami.momo.model.entity.ResourceEntity;
-import com.github.ryuunami.momo.model.entity.RoleEntity;
-import com.github.ryuunami.momo.model.utils.AuthCode;
+import com.github.ryuunami.momo.auth.entity.ResourceEntity;
+import com.github.ryuunami.momo.auth.entity.RoleEntity;
+import com.github.ryuunami.momo.auth.utils.AuthCode;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.GrantedAuthority;

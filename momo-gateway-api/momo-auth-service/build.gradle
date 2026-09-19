@@ -2,7 +2,6 @@ description = "MOMO AUTH SERVICE"
 
 dependencies {
     implementation project(':momo-common')
-    implementation project(':momo-model')
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.cloud:spring-cloud-starter'
     implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
@@ -17,4 +16,8 @@ dependencies {
     implementation libraries.'fastjson2'
     implementation libraries.'httpclient5'
     runtimeOnly libraries.'mysql-connector-j'
+    implementation libraries.'mapstruct'
+    annotationProcessor libraries.'mapstruct-processor'
+    annotationProcessor libraries.'lombok-mapstruct-binding'
+    annotationProcessor libraries.'querydsl-apt'
 }

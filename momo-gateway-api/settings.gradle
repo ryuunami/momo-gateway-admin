@@ -1,5 +1,4 @@
 rootProject.name = 'momo-gateway-api'
-include 'momo-model'
 include 'momo-common'
 include 'momo-gateway-service'
 include 'momo-auth-service'

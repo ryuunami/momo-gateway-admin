@@ -13,12 +13,11 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  * 认证模块启动类
  */
 @SpringBootApplication
-@EnableJpaRepositories(basePackages = {"com.github.ryuunami.momo.model.repository"})
-@EntityScan(basePackages = {"com.github.ryuunami.momo.model.entity"})
+@EnableJpaRepositories
 @Import({ControllerExceptionHandler.class})
 @EnableJpaAuditing
 public class AuthApplication {
-    static void main(String[] args){
+    static void main(String[] args) {
         SpringApplication app = new SpringApplication(AuthApplication.class);
         app.setBannerMode(Banner.Mode.LOG);
         app.run(args);

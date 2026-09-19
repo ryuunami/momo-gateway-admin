@@ -9,7 +9,7 @@ gateway-config:
     port: ${DB_PORT:53666}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:Ryuunami080913}
-    database: ${DB_ATABASE:momo-gateway}
+    database: ${DB_DATABASE:momo_gateway}
     params: ${DB_PARAMS:useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai}
     initial-size: ${DB_INITIAL_SIZE:20}
     max-size: ${DB_MAX_SIZE:50}

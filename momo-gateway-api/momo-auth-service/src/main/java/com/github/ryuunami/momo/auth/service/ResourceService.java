@@ -1,9 +1,9 @@
 package com.github.ryuunami.momo.auth.service;
 
-import com.github.ryuunami.momo.model.vo.ResourceVo;
-import com.github.ryuunami.momo.model.vo.TreeListVo;
-import com.github.ryuunami.momo.model.vo.search.ResourcePageSearch;
-import com.github.ryuunami.momo.model.vo.search.ResourceSearch;
+import com.github.ryuunami.momo.auth.vo.ResourceVo;
+import com.github.ryuunami.momo.auth.vo.TreeListVo;
+import com.github.ryuunami.momo.auth.vo.search.ResourcePageSearch;
+import com.github.ryuunami.momo.auth.vo.search.ResourceSearch;
 import org.springframework.data.web.PagedModel;
 
 import java.util.List;

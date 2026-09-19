@@ -2,12 +2,11 @@ package com.github.ryuunami.momo.gateway.utils;
 
 import lombok.*;
 
+import java.util.List;
+
 /**
- * <TODO description class purpose>
  *
- * @author bo.liu
- * @version 1.0
- * @since 2023/11/2 14:06
+ * @author ryuunami
  */
 @Data
 @Builder

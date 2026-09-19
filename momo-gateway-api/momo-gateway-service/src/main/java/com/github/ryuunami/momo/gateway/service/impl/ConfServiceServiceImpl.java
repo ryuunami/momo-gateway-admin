@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -80,8 +81,11 @@ public class ConfServiceServiceImpl implements ConfServiceService {
     @Override
     public Mono<ServiceVo> addService(ServiceVo serviceVo) throws CommonBadRequestException {
         serviceVo.setServiceId(UuidUtil.get32UUID());
+        LocalDateTime now = LocalDateTime.now();
+        serviceVo.setCreateTime(now);
         return tokenUser.getUserInfo().flatMap(userinfo -> {
             ServiceEntity service = ServiceMapper.INSTANCE.toEntity(serviceVo);
+            service.setCreateTime(now);
             service.setOperateUser(userinfo.getUserId());
             return serviceRepository.insert(service).then(Mono.just(serviceVo));
         });
@@ -149,7 +153,7 @@ public class ConfServiceServiceImpl implements ConfServiceService {
                             return tokenUser.getUserInfo().flatMap(userinfo -> {
                                 PermissionTokenEntity permissionToken = PermissionTokenMapper.INSTANCE.toEntity(tokenVo);
                                 permissionToken.setOperateUser(userinfo.getUserId());
-                                return permissionTokenRepository.save(permissionToken).then(Mono.just(PermissionTokenMapper.INSTANCE.toVO(permissionToken)));
+                                return permissionTokenRepository.insert(permissionToken).then(Mono.just(PermissionTokenMapper.INSTANCE.toVO(permissionToken)));
                             });
                         })
                 ).then(Mono.just(tokenVo));

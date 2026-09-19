@@ -1,10 +1,10 @@
 package com.github.ryuunami.momo.auth.service;
 
-import com.github.ryuunami.momo.model.vo.UserPasswordChangeVo;
-import com.github.ryuunami.momo.model.vo.UserPasswordResetVo;
-import com.github.ryuunami.momo.model.vo.UserVo;
-import com.github.ryuunami.momo.model.vo.search.UserPageSearch;
-import com.github.ryuunami.momo.model.vo.search.UserSearch;
+import com.github.ryuunami.momo.auth.vo.UserPasswordChangeVo;
+import com.github.ryuunami.momo.auth.vo.UserPasswordResetVo;
+import com.github.ryuunami.momo.auth.vo.UserVo;
+import com.github.ryuunami.momo.auth.vo.search.UserPageSearch;
+import com.github.ryuunami.momo.auth.vo.search.UserSearch;
 import org.springframework.data.web.PagedModel;
 
 import java.util.List;
