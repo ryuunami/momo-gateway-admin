@@ -1,6 +1,9 @@
-import type { CodeTypeEnum, ConfCodeItem } from './model/ConfCodeModel';
-
+import type { ConfCodeItem } from './model/ConfCodeModel';
 import { gatewayRequestClient } from '../request';
+import { CodeTypeEnum } from './model/ConfCodeModel';
+
+export { CodeTypeEnum };
+export * from './model/ConfCodeModel';
 
 enum Api {
   ConfCodeByType = '/gateway/conf/code/{type}',
