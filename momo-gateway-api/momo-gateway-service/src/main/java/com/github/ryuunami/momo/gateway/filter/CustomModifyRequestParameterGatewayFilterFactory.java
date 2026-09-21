@@ -57,7 +57,6 @@ public class CustomModifyRequestParameterGatewayFilterFactory extends AbstractGa
                     // PS:BusinessId
                     String key = keyValue.getKey();
                     String type = key.split(":")[0];
-                    String businessId = key.split(":")[1];
                     // 例如psid，对应参数psid=123456
                     String paramKey = keyValue.getValue();
                     List<String> originValues = queryParams.get(paramKey);

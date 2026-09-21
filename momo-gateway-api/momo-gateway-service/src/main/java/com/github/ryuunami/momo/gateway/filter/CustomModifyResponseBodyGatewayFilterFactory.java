@@ -137,7 +137,6 @@ public class CustomModifyResponseBodyGatewayFilterFactory
                     // key:  PS:BusinessId  value：$.psId
                     String key = keyValue.getKey();
                     String type = key.split(":")[0];
-                    String businessId = key.split(":")[1];
                     String path = keyValue.getValue();
                     Object read = null;
                     try {

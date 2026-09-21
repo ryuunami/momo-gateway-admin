@@ -260,7 +260,8 @@ async function handleReloadSingle(row: ServiceRouteItem) {
   if (!row.serviceId || !row.serviceRouteId) return;
   try {
     const res = await reloadSingleRoute(row.serviceId, row.serviceRouteId);
-    message.success(res.content?.message || '单个路由重新加载成功！');
+    const msg = typeof res?.content === 'string' ? res.content : res?.content?.message;
+    message.success(msg || '单个路由重新加载成功！');
   } catch (e) {
     console.error('重载路由失败:', e);
   }
@@ -269,7 +270,8 @@ async function handleReloadSingle(row: ServiceRouteItem) {
 async function handleReloadAll() {
   try {
     const res = await reloadRoute();
-    message.success(res.content?.message || '路由重载成功！');
+    const msg = typeof res?.content === 'string' ? res.content : res?.content?.message;
+    message.success(msg || '路由重载成功！');
   } catch (e) {
     console.error('全量重载路由失败:', e);
   }
@@ -278,7 +280,8 @@ async function handleReloadAll() {
 async function handleRemoveAndLoad() {
   try {
     const res = await removeLoadRoute();
-    message.success(res.content?.message || '清空并全量加载路由成功！');
+    const msg = typeof res?.content === 'string' ? res.content : res?.content?.message;
+    message.success(msg || '清空并全量加载路由成功！');
   } catch (e) {
     console.error('重新加载路由失败:', e);
   }

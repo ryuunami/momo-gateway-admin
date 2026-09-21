@@ -19,6 +19,6 @@ public interface ServiceRepository
 
     Flux<ServiceEntity> findByEnable(String enable);
 
-    Flux<ServiceEntity> findByServiceIdIn(List<String> businessIds);
+    Flux<ServiceEntity> findByServiceIdIn(List<String> serviceId);
 
 }

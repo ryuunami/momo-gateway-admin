@@ -1,7 +1,7 @@
 import { gatewayRequestClient } from '../request';
 
 enum Api {
-  DeleteBusinessToken = '/gateway/cache/business/token/{businessId}',
+  DeleteServiceToken = '/gateway/cache/service/token/{serviceId}',
   InitConvert = '/gateway/cache/init/convert',
   InitFilter = '/gateway/cache/init/filter',
   ReloadResAuth = '/gateway/cache/reload/res/auth',
@@ -17,14 +17,17 @@ export async function initConvertCache() {
 }
 
 /**
- * 删除业务系统令牌缓存
- * @param businessId 业务系统ID
+ * 删除服务令牌缓存
+ * @param serviceId 服务ID
  */
-export async function deleteBusinessTokenCache(businessId: string) {
+export async function deleteServiceTokenCache(serviceId: string) {
   return gatewayRequestClient.delete<void>(
-    Api.DeleteBusinessToken.replace('{businessId}', businessId),
+    Api.DeleteServiceToken.replace('{serviceId}', serviceId),
   );
 }
+
+// 兼容旧方法名
+export const deleteBusinessTokenCache = deleteServiceTokenCache;
 
 /**
  * 初始化 Filter 缓存信息

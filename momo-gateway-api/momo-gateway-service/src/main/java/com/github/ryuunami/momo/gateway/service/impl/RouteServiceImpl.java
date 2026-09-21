@@ -20,6 +20,7 @@ import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import reactor.util.function.Tuple7;
@@ -62,125 +63,165 @@ public class RouteServiceImpl implements RouteService, ApplicationEventPublisher
     }
 
     @Override
-    public Mono<String> reloadRoute() {// 路由提取
+    public Mono<String> reloadRoute() {
         Mono<List<RouteModel>> interFaceModels = getRouteModels(null, null);
-        RouteDefinition df = new RouteDefinition();
         // 原路由
-        Mono<List<RouteDefinition>> originRouteFlux = routeDefinitionRepository.getRouteDefinitions().collectList().switchIfEmpty(Mono.just(
-                List.of(df)
-        ));
-        // 记录新增或更新的路由ID
-        Set<String> updateRoute = new HashSet<>();
-        Set<String> allRoute = new HashSet<>();
-        // 原路由ID
-        return Mono.zip(
-                interFaceModels,
-                originRouteFlux
-        ).flatMap(v -> {
+        Mono<List<RouteDefinition>> originRouteFlux = routeDefinitionRepository.getRouteDefinitions().collectList();
+
+        return Mono.zip(interFaceModels, originRouteFlux).flatMap(v -> {
             List<RouteModel> interfaceModels = v.getT1();
-            Map<String, RouteDefinition> originRouteMap = v.getT2().stream().collect(Collectors.toMap(RouteDefinition::getId, Function.identity(), (k1, k2) -> k1));
-            interfaceModels.forEach(route -> {
-                // 路由生成
-                List<RouteDefinition> routeDefinition = convertRoute(route);
-                allRoute.addAll(routeDefinition.stream().map(RouteDefinition::getId).collect(Collectors.toSet()));
-                // 未变化的不进行更新
-                // 这里用了get(0)，List中第一条是主路由，相当于主路由及子路由配置有变动，就做整体更新，这里如果影响性能，以后在做优化
-                if (!(originRouteMap.containsKey(route.getServiceRouteId())
-                        && routeDefinition.getFirst().getMetadata().get("md5").equals(originRouteMap.get(route.getServiceRouteId()).getMetadata().getOrDefault("md5", "EMPTY")))) {
-                    routeDefinition.forEach(r -> routeDefinitionRepository.save(Mono.just(r)).subscribe());
-                    updateRoute.add(route.getServiceRouteId());
+            List<RouteDefinition> originRoutes = v.getT2();
+
+            Map<String, RouteDefinition> originRouteMap = originRoutes.stream()
+                    .filter(r -> r != null && r.getId() != null)
+                    .collect(Collectors.toMap(RouteDefinition::getId, Function.identity(), (k1, k2) -> k1));
+
+            // 1. 计算需新增或更新的路由
+            Set<String> updateRouteIds = new HashSet<>();
+            List<RouteDefinition> toSaveRoutes = new ArrayList<>();
+            Set<String> validRouteIds = new HashSet<>();
+
+            for (RouteModel route : interfaceModels) {
+                validRouteIds.add(route.getServiceRouteId());
+                List<RouteDefinition> routeDefinitions = convertRoute(route);
+                if (CollectionUtils.isEmpty(routeDefinitions)) {
+                    continue;
                 }
-            });
-            // 删除已去除的路由
-            // 这里需要删除子路由,因为子路由ID是区划+下划线+主路由ID，这里用endsWith来做
-            originRouteMap.keySet().forEach(originId -> {
-                if (!allRoute.contains(originId)) {
-                    routeDefinitionRepository.delete(Mono.just(originId)).subscribe();
+                RouteDefinition mainRoute = routeDefinitions.getFirst();
+                String newMd5 = (mainRoute.getMetadata() != null && mainRoute.getMetadata().get("md5") != null)
+                        ? String.valueOf(mainRoute.getMetadata().get("md5")) : "";
+
+                RouteDefinition origin = originRouteMap.get(route.getServiceRouteId());
+                String oldMd5 = (origin != null && origin.getMetadata() != null && origin.getMetadata().get("md5") != null)
+                        ? String.valueOf(origin.getMetadata().get("md5")) : "";
+
+                // 未发生变化的不更新
+                if (origin == null || !newMd5.equals(oldMd5)) {
+                    toSaveRoutes.addAll(routeDefinitions);
+                    updateRouteIds.add(route.getServiceRouteId());
                 }
-            });
-            return Mono.just(String.join(",", updateRoute));
+            }
+
+            // 2. 计算需清理的孤儿路由（Redis中存在但MySQL中已删除或停用）
+            List<RouteDefinition> toDeleteRoutes = originRoutes.stream()
+                    .filter(r -> r != null && r.getId() != null && !validRouteIds.contains(r.getId()))
+                    .collect(Collectors.toList());
+            List<String> deleteRouteIds = toDeleteRoutes.stream().map(RouteDefinition::getId).toList();
+
+            // 3. 响应式批量写入和删除
+            Mono<Void> saveMono = Flux.fromIterable(toSaveRoutes)
+                    .flatMap(r -> routeDefinitionRepository.save(Mono.just(r)))
+                    .then();
+
+            Mono<Void> deleteMono = Flux.fromIterable(toDeleteRoutes)
+                    .flatMap(r -> routeDefinitionRepository.delete(Mono.just(r.getId())))
+                    .then();
+
+            return Mono.when(saveMono, deleteMono).thenReturn(
+                    String.format("全量路由加载完成: 更新/新增 %d 条 [%s], 清理已下线 %d 条 [%s]",
+                            updateRouteIds.size(), String.join(",", updateRouteIds),
+                            deleteRouteIds.size(), String.join(",", deleteRouteIds))
+            );
         });
     }
 
     @Override
-    public Mono<String> reloadRoute(String businessId, String serviceRouteId) {
-        Mono<List<RouteModel>> routeModels = getRouteModels(businessId, serviceRouteId);
-        RouteDefinition df = new RouteDefinition();
-        // 原路由
+    public Mono<String> reloadRoute(String serviceId, String serviceRouteId) {
+        Mono<List<RouteModel>> routeModels = getRouteModels(serviceId, serviceRouteId);
         Mono<List<RouteDefinition>> originRouteFlux = routeDefinitionRepository.getRouteDefinitions()
-                .filter(r -> r.getId().endsWith(serviceRouteId))
-                .collectList().switchIfEmpty(Mono.just(
-                        List.of(df)
-                ));
-        // 记录新增或更新的路由ID
-        Set<String> updateRoute = new HashSet<>();
-        // 原路由ID
-        return Mono.zip(
-                routeModels,
-                originRouteFlux
-        ).flatMap(v -> {
+                .filter(r -> r != null && serviceRouteId.equals(r.getId()))
+                .collectList();
+
+        return Mono.zip(routeModels, originRouteFlux).flatMap(v -> {
             List<RouteModel> interfaceModels = v.getT1();
+            List<RouteDefinition> originRoutes = v.getT2();
+
+            // 如果数据库中不存在该路由或已停用，则从 Redis 中删除
             if (CollectionUtils.isEmpty(interfaceModels)) {
-                updateRoute.add(serviceRouteId);
                 return routeDefinitionRepository.delete(Mono.just(serviceRouteId))
-                        .thenReturn(String.join(",", updateRoute));
+                        .thenReturn("路由在数据库中不存在或已停用，已从Redis中清除: " + serviceRouteId);
             }
-            Map<String, RouteDefinition> originRouteMap = v.getT2().stream().collect(Collectors.toMap(RouteDefinition::getId, Function.identity(), (k1, k2) -> k1));
-            interfaceModels.forEach(route -> {
-                // 路由生成
-                List<RouteDefinition> routeDefinition = convertRoute(route);
-                // 未变化的不进行更新
-                // 这里用了get(0)，List中第一条是主路由，相当于主路由及子路由配置有变动，就做整体更新，这里如果影响性能，以后在做优化
-                if (!(originRouteMap.containsKey(route.getServiceRouteId())
-                        && routeDefinition.getFirst().getMetadata().get("md5").equals(originRouteMap.get(route.getServiceRouteId()).getMetadata().getOrDefault("md5", "EMPTY")))) {
-                    routeDefinition.forEach(r -> routeDefinitionRepository.save(Mono.just(r)).subscribe());
-                    updateRoute.add(route.getServiceRouteId());
-                }
-            });
-            return Mono.just(String.join(",", updateRoute));
+
+            RouteModel route = interfaceModels.getFirst();
+            List<RouteDefinition> routeDefinitions = convertRoute(route);
+            if (CollectionUtils.isEmpty(routeDefinitions)) {
+                return Mono.just("路由转换结果为空: " + serviceRouteId);
+            }
+
+            RouteDefinition mainRoute = routeDefinitions.getFirst();
+            String newMd5 = (mainRoute.getMetadata() != null && mainRoute.getMetadata().get("md5") != null)
+                    ? String.valueOf(mainRoute.getMetadata().get("md5")) : "";
+
+            RouteDefinition origin = originRoutes.stream()
+                    .filter(r -> serviceRouteId.equals(r.getId()))
+                    .findFirst().orElse(null);
+
+            String oldMd5 = (origin != null && origin.getMetadata() != null && origin.getMetadata().get("md5") != null)
+                    ? String.valueOf(origin.getMetadata().get("md5")) : "";
+
+            if (origin != null && newMd5.equals(oldMd5)) {
+                return Mono.just("路由配置未变更，无需更新: " + serviceRouteId);
+            }
+
+            return Flux.fromIterable(routeDefinitions)
+                    .flatMap(r -> routeDefinitionRepository.save(Mono.just(r)))
+                    .then(Mono.just("路由更新成功: " + serviceRouteId));
         });
     }
 
     public Mono<List<RouteModel>> getRouteModels(String serviceId, String serviceRouteId) {
-        Mono<List<RouteModel>> routeMono;
-        Mono<List<ServiceRouteHeaderEntity>> routeHeadereMono;
-        Mono<List<ServiceRouteParamEntity>> routeParameMono;
-        Mono<List<ServiceRoutePathEntity>> routePatheMono;
-        Mono<List<ServiceRouteRequestEntity>> routeRequesteMono;
-        Mono<List<ServiceRouteResponseEntity>> routeResponseMono;
-        Mono<List<ServiceRouteFilterEntity>> routeFilterMono;
-        if (StringUtils.hasText(serviceRouteId) && StringUtils.hasText(serviceId)) { // 单个路由提取
-            routeMono = serviceRouteRepository.getRoutes().collectList();
-            routeHeadereMono = serviceRouteHeaderRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
-            routeParameMono = serviceRouteParamRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
-            routePatheMono = serviceRoutePathRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
-            routeRequesteMono = serviceRouteRequestRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
-            routeResponseMono = serviceRouteResponseRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
-            routeFilterMono = serviceRouteFilterRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
-        } else { // 全部路由提取
-            routeMono = serviceRouteRepository.getRoutes().collectList();
-            routeHeadereMono = serviceRouteHeaderRepository.findByEnable("1").collectList();
-            routeParameMono = serviceRouteParamRepository.findByEnable("1").collectList();
-            routePatheMono = serviceRoutePathRepository.findByEnable("1").collectList();
-            routeRequesteMono = serviceRouteRequestRepository.findByEnable("1").collectList();
-            routeResponseMono = serviceRouteResponseRepository.findByEnable("1").collectList();
-            routeFilterMono = serviceRouteFilterRepository.findByEnable("1").collectList();
+        if (StringUtils.hasText(serviceRouteId)) {
+            // 单个路由精准提取，避免查全表造成数据污染
+            return serviceRouteRepository.getRouteById(serviceRouteId)
+                    .flatMap(route -> {
+                        Mono<List<ServiceRouteHeaderEntity>> routeHeaderMono = serviceRouteHeaderRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
+                        Mono<List<ServiceRouteParamEntity>> routeParamMono = serviceRouteParamRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
+                        Mono<List<ServiceRoutePathEntity>> routePathMono = serviceRoutePathRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
+                        Mono<List<ServiceRouteRequestEntity>> routeRequestMono = serviceRouteRequestRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
+                        Mono<List<ServiceRouteResponseEntity>> routeResponseMono = serviceRouteResponseRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
+                        Mono<List<ServiceRouteFilterEntity>> routeFilterMono = serviceRouteFilterRepository.findByServiceRouteIdAndEnable(serviceRouteId, "1").collectList();
+
+                        return Mono.zip(
+                                routeHeaderMono,
+                                routeParamMono,
+                                routePathMono,
+                                routeRequestMono,
+                                routeResponseMono,
+                                routeFilterMono
+                        ).map(t6 -> {
+                            RouteUtil.initRouteInfo(
+                                    route,
+                                    t6.getT1(),
+                                    t6.getT2(),
+                                    t6.getT3(),
+                                    t6.getT4(),
+                                    t6.getT5(),
+                                    t6.getT6()
+                            );
+                            return List.of(route);
+                        });
+                    })
+                    .defaultIfEmpty(Collections.emptyList());
         }
-        Mono<Tuple7<List<RouteModel>,
-                List<ServiceRouteHeaderEntity>,
-                List<ServiceRouteParamEntity>,
-                List<ServiceRoutePathEntity>,
-                List<ServiceRouteRequestEntity>,
-                List<ServiceRouteResponseEntity>,
-                List<ServiceRouteFilterEntity>>> monoTuple7
-                = Mono.zip(routeMono,
-                routeHeadereMono,
-                routeParameMono,
-                routePatheMono,
-                routeRequesteMono,
+
+        // 全部路由提取
+        Mono<List<RouteModel>> routeMono = serviceRouteRepository.getRoutes().collectList();
+        Mono<List<ServiceRouteHeaderEntity>> routeHeaderMono = serviceRouteHeaderRepository.findByEnable("1").collectList();
+        Mono<List<ServiceRouteParamEntity>> routeParamMono = serviceRouteParamRepository.findByEnable("1").collectList();
+        Mono<List<ServiceRoutePathEntity>> routePathMono = serviceRoutePathRepository.findByEnable("1").collectList();
+        Mono<List<ServiceRouteRequestEntity>> routeRequestMono = serviceRouteRequestRepository.findByEnable("1").collectList();
+        Mono<List<ServiceRouteResponseEntity>> routeResponseMono = serviceRouteResponseRepository.findByEnable("1").collectList();
+        Mono<List<ServiceRouteFilterEntity>> routeFilterMono = serviceRouteFilterRepository.findByEnable("1").collectList();
+
+        return Mono.zip(
+                routeMono,
+                routeHeaderMono,
+                routeParamMono,
+                routePathMono,
+                routeRequestMono,
                 routeResponseMono,
-                routeFilterMono);
-        return monoTuple7.flatMap(t7 -> {
+                routeFilterMono
+        ).map(t7 -> {
             List<RouteModel> interfaceModels = t7.getT1();
             Map<String, List<ServiceRouteHeaderEntity>> headerMap = t7.getT2().stream().collect(Collectors.groupingBy(ServiceRouteHeaderEntity::getServiceRouteId));
             Map<String, List<ServiceRouteParamEntity>> paramMap = t7.getT3().stream().collect(Collectors.groupingBy(ServiceRouteParamEntity::getServiceRouteId));
@@ -190,33 +231,25 @@ public class RouteServiceImpl implements RouteService, ApplicationEventPublisher
             Map<String, List<ServiceRouteFilterEntity>> filterMap = t7.getT7().stream().collect(Collectors.groupingBy(ServiceRouteFilterEntity::getServiceRouteId));
 
             interfaceModels.forEach(route -> {
-                List<ServiceRouteHeaderEntity> headers = headerMap.get(route.getServiceRouteId());
-                List<ServiceRouteParamEntity> params = paramMap.get(route.getServiceRouteId());
-                List<ServiceRoutePathEntity> paths = pathMap.get(route.getServiceRouteId());
-                List<ServiceRouteRequestEntity> requests = requestMap.get(route.getServiceRouteId());
-                List<ServiceRouteResponseEntity> responses = responseMap.get(route.getServiceRouteId());
-                List<ServiceRouteFilterEntity> filters = filterMap.get(route.getServiceRouteId());
-                // 转成route对象进行处理，方便与redis读取数据进行统一逻辑处理
                 RouteUtil.initRouteInfo(
                         route,
-                        headers,
-                        params,
-                        paths,
-                        requests,
-                        responses,
-                        filters
+                        headerMap.get(route.getServiceRouteId()),
+                        paramMap.get(route.getServiceRouteId()),
+                        pathMap.get(route.getServiceRouteId()),
+                        requestMap.get(route.getServiceRouteId()),
+                        responseMap.get(route.getServiceRouteId()),
+                        filterMap.get(route.getServiceRouteId())
                 );
             });
-            return Mono.just(interfaceModels);
+            return interfaceModels;
         });
     }
 
     @Override
     public Mono<String> deleteAllAndLoadRoute() {
-        return routeDefinitionRepository.getRouteDefinitions().flatMap(
-                        route -> routeDefinitionRepository.delete(Mono.just(route.getId()))
-                ).collectList()
-                .flatMap(__ -> reloadRoute());
+        return routeDefinitionRepository.getRouteDefinitions()
+                .flatMap(route -> routeDefinitionRepository.delete(Mono.just(route.getId())))
+                .then(Mono.defer(this::reloadRoute));
     }
 
     public List<RouteDefinition> convertRoute(RouteModel route) {
@@ -288,8 +321,8 @@ public class RouteServiceImpl implements RouteService, ApplicationEventPublisher
     }
 
     @Override
-    public Mono<String> reloadAndRefreshSingleRoute(String businessId, String serviceRouteId) {
-        return reloadRoute(businessId, serviceRouteId)
+    public Mono<String> reloadAndRefreshSingleRoute(String serviceId, String serviceRouteId) {
+        return reloadRoute(serviceId, serviceRouteId)
                 .subscribeOn(Schedulers.parallel())
                 .flatMap(
                         v -> {
@@ -298,8 +331,7 @@ public class RouteServiceImpl implements RouteService, ApplicationEventPublisher
                             return messageProducer.sendMessage(redisStreamName,
                                     Map.of("ts", String.valueOf(LocalDateTimeUtil.parseSecond(LocalDateTime.now())), "groupId", consumerGroup)
                             ).flatMap(
-                                    recordId -> Mono.just(
-                                            "写入更新队列成功， recordId：" + recordId));
+                                    recordId -> Mono.just(v + " (已通知集群，消息ID: " + recordId + ")"));
                         }
                 );
     }
@@ -345,10 +377,10 @@ public class RouteServiceImpl implements RouteService, ApplicationEventPublisher
         pathPredicateDefinition.setName("Path");
         pathPredicateDefinition.addArg("pattern", route.getRequestPath());
         predicateDefinitions.add(pathPredicateDefinition);
-        if (StringUtils.hasText(route.getRequestMethod())) {
+        if (StringUtils.hasText(route.getRequestMethod()) && !"ALL".equalsIgnoreCase(route.getRequestMethod().trim())) {
             PredicateDefinition methodPredicateDefinition = new PredicateDefinition();
             methodPredicateDefinition.setName("Method");
-            methodPredicateDefinition.addArg("method", route.getRequestMethod());
+            methodPredicateDefinition.addArg("method", route.getRequestMethod().trim().toUpperCase());
             predicateDefinitions.add(methodPredicateDefinition);
         }
         if (StringUtils.hasText(route.getRequestHeader())) {

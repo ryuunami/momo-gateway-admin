@@ -10,6 +10,6 @@ export interface RouteMessageItem {
  * 路由消息返回结构 (对应后端 ResultObj<MessageModel>)
  */
 export type RouteMessageContent = {
-  content: RouteMessageItem;
+  content: string | RouteMessageItem;
   meta?: any;
 };

@@ -61,10 +61,10 @@ public class ConfRouteController {
     }
 
     @Operation(summary = "根据业务系统ID查询接口", description = "根据业务系统ID查询接口")
-    @GetMapping("/business/{businessId}")
+    @GetMapping("/business/{serviceId}")
     public Mono<ResponseEntity<ResultSet<ServiceRouteVo>>> findByServiceId(
-            @Parameter(description = "业务系统ID") @PathVariable String businessId) {
-        return ResponseFlux.okList(confRouteService.findServiceRouteByServiceId(businessId));
+            @Parameter(description = "业务系统ID") @PathVariable String serviceId) {
+        return ResponseFlux.okList(confRouteService.findServiceRouteByServiceId(serviceId));
     }
 
     @Operation(summary = "新增接口", description = "新增接口")

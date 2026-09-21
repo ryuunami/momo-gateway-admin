@@ -29,7 +29,7 @@ public interface RouteService {
      * @since 2023/10/20 14:15
      * @return reactor.core.publisher.Mono<java.lang.String>
      */
-    Mono<String> reloadRoute(String businessId, String businessInterfaceId);
+    Mono<String> reloadRoute(String serviceId, String serviceRouteId);
 
 
     /**
@@ -75,7 +75,7 @@ public interface RouteService {
      * @since 2023/10/20 14:18
      * @return reactor.core.publisher.Mono<java.lang.String>
      */
-    Mono<String> reloadAndRefreshSingleRoute(String businessId, String businessInterfaceId);
+    Mono<String> reloadAndRefreshSingleRoute(String serviceId, String serviceRouteId);
 
     /**
      * 删除并重新加载路由

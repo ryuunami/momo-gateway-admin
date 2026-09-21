@@ -91,10 +91,10 @@ public class ConfServiceController {
 
 
     @Operation(summary = "业务服务令牌查询", description = "业务服务令牌查询")
-    @GetMapping("/token/bs/{businessId}")
+    @GetMapping("/token/bs/{serviceId}")
     public Mono<ResponseEntity<ResultObj<PermissionTokenVo>>> findTokenByServiceId(
-            @Parameter(description = "业务服务ID") @PathVariable String businessId) {
-        return ResponseFlux.ok(confServiceService.findTokenByServiceId(businessId));
+            @Parameter(description = "业务服务ID") @PathVariable String serviceId) {
+        return ResponseFlux.ok(confServiceService.findTokenByServiceId(serviceId));
     }
 
     @Operation(summary = "业务服务根据令牌ID查询令牌信息", description = "业务服务根据令牌ID查询令牌信息")

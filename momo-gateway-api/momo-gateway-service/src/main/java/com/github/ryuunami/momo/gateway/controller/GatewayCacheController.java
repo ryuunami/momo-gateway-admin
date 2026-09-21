@@ -32,12 +32,12 @@ public class GatewayCacheController {
         return ResponseFlux.noContent(gatewayCacheService.addConvertCache());
     }
 
-    @Operation(summary = "删除业务系统令牌缓存", description = "删除业务系统令牌缓存")
-    @DeleteMapping("/business/token/{businessId}")
-    public Mono<ResponseEntity<Void>> deleteBusinessTokenCache(
-            @Parameter(description = "业务系统ID") @PathVariable String businessId
+    @Operation(summary = "删除服务令牌缓存", description = "删除服务令牌缓存")
+    @DeleteMapping(value = {"/service/token/{serviceId}", "/business/token/{serviceId}"})
+    public Mono<ResponseEntity<Void>> deleteServiceTokenCache(
+            @Parameter(description = "服务ID") @PathVariable String serviceId
     ) {
-        return ResponseFlux.noContent(gatewayCacheService.removeServiceTokenCache(businessId));
+        return ResponseFlux.noContent(gatewayCacheService.removeServiceTokenCache(serviceId));
     }
 
     @Operation(summary = "初始化Filter缓存信息", description = "初始化区划存信息到Filter")
