@@ -217,4 +217,58 @@ public class ConfFilterServiceImpl implements ConfFilterService {
                             .flatMap(__ -> findFilterById(filterId));
                 });
     }
+
+    @Override
+    public Mono<List<FilterRelationVo>> findRelationsByFilterId(String filterId) {
+        return filterRelationRepository.findByFilterId(filterId)
+                .collectList()
+                .map(FilterRelationMapper.INSTANCE::toVOList);
+    }
+
+    @Override
+    @Transactional
+    public Mono<FilterRelationVo> addFilterRelation(String filterId, FilterRelationVo relationVo) throws CommonBadRequestException {
+        if (!StringUtils.hasText(relationVo.getRelationId())) {
+            return Mono.error(new CommonBadRequestException("关联ID不能为空"));
+        }
+        return filterRepository.findById(filterId)
+                .switchIfEmpty(Mono.error(new CommonBadRequestException("未找到对应的过滤配置")))
+                .flatMap(filterEntity -> filterRelationRepository.existsByFilterIdAndRelationId(filterId, relationVo.getRelationId())
+                        .flatMap(exists -> {
+                            if (exists) {
+                                return Mono.error(new CommonBadRequestException("该关联ID已存在"));
+                            }
+                            relationVo.setFilterRelationId(UuidUtil.get32UUID());
+                            relationVo.setFilterId(filterId);
+                            FilterRelationEntity entity = FilterRelationMapper.INSTANCE.toEntity(relationVo);
+                            return filterRelationRepository.save(entity)
+                                    .map(FilterRelationMapper.INSTANCE::toVO);
+                        }));
+    }
+
+    @Override
+    @Transactional
+    public Mono<Void> updateFilterRelation(String relationId, FilterRelationVo relationVo) throws CommonBadRequestException {
+        if (!StringUtils.hasText(relationVo.getRelationId())) {
+            return Mono.error(new CommonBadRequestException("关联ID不能为空"));
+        }
+        return filterRelationRepository.findById(relationId)
+                .switchIfEmpty(Mono.error(new CommonBadRequestException("未找到该关联信息")))
+                .flatMap(entity -> filterRelationRepository.existsByFilterIdAndRelationIdAndFilterRelationIdNot(
+                        entity.getFilterId(), relationVo.getRelationId(), relationId
+                ).flatMap(exists -> {
+                    if (exists) {
+                        return Mono.error(new CommonBadRequestException("该关联ID已存在"));
+                    }
+                    FilterRelationMapper.INSTANCE.updateEntity(relationVo, entity);
+                    return filterRelationRepository.save(entity).then();
+                }));
+    }
+
+    @Override
+    @Transactional
+    public Mono<Void> deleteFilterRelation(String relationId) {
+        return filterRelationRepository.deleteById(relationId);
+    }
 }
+

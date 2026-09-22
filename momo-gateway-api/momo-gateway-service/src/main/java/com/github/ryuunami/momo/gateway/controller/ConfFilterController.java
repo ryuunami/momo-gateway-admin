@@ -4,6 +4,7 @@ import com.github.ryuunami.momo.common.utils.ResponseFlux;
 import com.github.ryuunami.momo.common.utils.ResultObj;
 import com.github.ryuunami.momo.gateway.service.ConfFilterService;
 import com.github.ryuunami.momo.gateway.vo.FilterRelationOrgVo;
+import com.github.ryuunami.momo.gateway.vo.FilterRelationVo;
 import com.github.ryuunami.momo.gateway.vo.FilterVo;
 import com.github.ryuunami.momo.gateway.vo.search.FilterPageSearch;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,6 +19,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
+
 
 /**
  * 过滤配置控制器
@@ -89,4 +93,40 @@ public class ConfFilterController {
             @Parameter(description = "是否启用（0：禁用，1：启用）") @PathVariable String enable) {
         return ResponseFlux.noContent(confFilterService.updateFilterEnable(id, enable));
     }
+
+    @Operation(summary = "取得过滤配置的所有关联列表", description = "取得过滤配置的所有关联列表")
+    @GetMapping("/{id}/relations")
+    public Mono<ResponseEntity<ResultObj<List<FilterRelationVo>>>> listRelations(
+            @Parameter(description = "过滤配置ID") @PathVariable String id) {
+        return ResponseFlux.ok(confFilterService.findRelationsByFilterId(id));
+    }
+
+    @Operation(summary = "新增过滤配置单条关联信息", description = "新增过滤配置单条关联信息")
+    @PostMapping("/{id}/relation")
+    public Mono<ResponseEntity<ResultObj<FilterRelationVo>>> addFilterRelation(
+            @Parameter(description = "过滤配置ID") @PathVariable String id,
+            @Parameter(description = "关联信息") @Validated @RequestBody FilterRelationVo relationVo) {
+        return confFilterService.addFilterRelation(id, relationVo).flatMap(saved -> {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setLocation(UriComponentsBuilder.newInstance().path("/gateway/conf/filter/relation/{relationId}")
+                    .buildAndExpand(saved.getFilterRelationId()).toUri());
+            return ResponseFlux.created(Mono.just(saved), headers);
+        });
+    }
+
+    @Operation(summary = "修改过滤配置单条关联信息", description = "修改过滤配置单条关联信息")
+    @PutMapping("/relation/{relationId}")
+    public Mono<ResponseEntity<Void>> updateFilterRelation(
+            @Parameter(description = "关联信息ID") @PathVariable String relationId,
+            @Parameter(description = "关联信息") @Validated @RequestBody FilterRelationVo relationVo) {
+        return ResponseFlux.noContent(confFilterService.updateFilterRelation(relationId, relationVo));
+    }
+
+    @Operation(summary = "删除过滤配置单条关联信息", description = "删除过滤配置单条关联信息")
+    @DeleteMapping("/relation/{relationId}")
+    public Mono<ResponseEntity<Void>> deleteFilterRelation(
+            @Parameter(description = "关联信息ID") @PathVariable String relationId) {
+        return ResponseFlux.noContent(confFilterService.deleteFilterRelation(relationId));
+    }
 }
+

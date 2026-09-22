@@ -70,4 +70,39 @@ public interface ConfFilterService {
      * @return 更新后的过滤配置VO
      */
     Mono<FilterVo> updateFilterEnable(String filterId, String enable);
+
+    /**
+     * 根据过滤ID获取所有关联信息列表
+     *
+     * @param filterId 过滤ID
+     * @return 关联信息列表
+     */
+    Mono<java.util.List<com.github.ryuunami.momo.gateway.vo.FilterRelationVo>> findRelationsByFilterId(String filterId);
+
+    /**
+     * 为指定过滤配置新增单条关联信息
+     *
+     * @param filterId   过滤ID
+     * @param relationVo 关联信息VO
+     * @return 新增后的关联信息VO
+     */
+    Mono<com.github.ryuunami.momo.gateway.vo.FilterRelationVo> addFilterRelation(String filterId, com.github.ryuunami.momo.gateway.vo.FilterRelationVo relationVo) throws CommonBadRequestException;
+
+    /**
+     * 修改单条关联信息
+     *
+     * @param relationId 关联信息ID
+     * @param relationVo 关联信息VO
+     * @return 完成信号
+     */
+    Mono<Void> updateFilterRelation(String relationId, com.github.ryuunami.momo.gateway.vo.FilterRelationVo relationVo) throws CommonBadRequestException;
+
+    /**
+     * 删除单条关联信息
+     *
+     * @param relationId 关联信息ID
+     * @return 完成信号
+     */
+    Mono<Void> deleteFilterRelation(String relationId);
 }
+

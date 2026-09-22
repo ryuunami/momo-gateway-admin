@@ -31,8 +31,13 @@ import {
   removeLoadRoute,
 } from '#/api/gateway/route';
 
+import RouteFilterModal from './route-filter-modal.vue';
 import RouteForm from './route-form.vue';
-import RouteSubConfigModal from './route-sub-config-modal.vue';
+import RouteHeaderModal from './route-header-modal.vue';
+import RouteParamModal from './route-param-modal.vue';
+import RoutePathModal from './route-path-modal.vue';
+import RouteRequestModal from './route-request-modal.vue';
+import RouteResponseModal from './route-response-modal.vue';
 
 const gridOptions: VxeGridProps<ServiceRouteItem> = {
   columns: [
@@ -211,8 +216,28 @@ const [RouteModal, routeModalApi] = useVbenModal({
   connectedComponent: RouteForm,
 });
 
-const [SubConfigModal, subConfigModalApi] = useVbenModal({
-  connectedComponent: RouteSubConfigModal,
+const [HeaderModal, headerModalApi] = useVbenModal({
+  connectedComponent: RouteHeaderModal,
+});
+
+const [PathModal, pathModalApi] = useVbenModal({
+  connectedComponent: RoutePathModal,
+});
+
+const [ParamModal, paramModalApi] = useVbenModal({
+  connectedComponent: RouteParamModal,
+});
+
+const [RequestModal, requestModalApi] = useVbenModal({
+  connectedComponent: RouteRequestModal,
+});
+
+const [ResponseModal, responseModalApi] = useVbenModal({
+  connectedComponent: RouteResponseModal,
+});
+
+const [FilterModal, filterModalApi] = useVbenModal({
+  connectedComponent: RouteFilterModal,
 });
 
 function handleAdd() {
@@ -227,19 +252,70 @@ function handleEdit(row: ServiceRouteItem) {
   routeModalApi.open();
 }
 
-function handleOpenSubConfig(
-  row: ServiceRouteItem,
-  tab: 'filters' | 'headers' | 'params' | 'paths' | 'requests' | 'responses',
-) {
-  subConfigModalApi.setData({
+function handleOpenHeader(row: ServiceRouteItem) {
+  headerModalApi.setData({
     values: {
-      activeTab: tab,
       requestPath: row.requestPath,
       routeName: row.routeName,
       serviceRouteId: row.serviceRouteId,
     },
   });
-  subConfigModalApi.open();
+  headerModalApi.open();
+}
+
+function handleOpenPath(row: ServiceRouteItem) {
+  pathModalApi.setData({
+    values: {
+      requestPath: row.requestPath,
+      routeName: row.routeName,
+      serviceRouteId: row.serviceRouteId,
+    },
+  });
+  pathModalApi.open();
+}
+
+function handleOpenParam(row: ServiceRouteItem) {
+  paramModalApi.setData({
+    values: {
+      requestPath: row.requestPath,
+      routeName: row.routeName,
+      serviceRouteId: row.serviceRouteId,
+    },
+  });
+  paramModalApi.open();
+}
+
+function handleOpenRequest(row: ServiceRouteItem) {
+  requestModalApi.setData({
+    values: {
+      requestPath: row.requestPath,
+      routeName: row.routeName,
+      serviceRouteId: row.serviceRouteId,
+    },
+  });
+  requestModalApi.open();
+}
+
+function handleOpenResponse(row: ServiceRouteItem) {
+  responseModalApi.setData({
+    values: {
+      requestPath: row.requestPath,
+      routeName: row.routeName,
+      serviceRouteId: row.serviceRouteId,
+    },
+  });
+  responseModalApi.open();
+}
+
+function handleOpenFilter(row: ServiceRouteItem) {
+  filterModalApi.setData({
+    values: {
+      requestPath: row.requestPath,
+      routeName: row.routeName,
+      serviceRouteId: row.serviceRouteId,
+    },
+  });
+  filterModalApi.open();
 }
 
 async function handleEnableChange(row: ServiceRouteItem) {
@@ -317,7 +393,12 @@ function getMethodTagTheme(method?: string) {
 <template>
   <Page auto-content-height>
     <RouteModal @success="gridApi.reload()" />
-    <SubConfigModal @success="gridApi.reload()" />
+    <HeaderModal @success="gridApi.reload()" />
+    <PathModal @success="gridApi.reload()" />
+    <ParamModal @success="gridApi.reload()" />
+    <RequestModal @success="gridApi.reload()" />
+    <ResponseModal @success="gridApi.reload()" />
+    <FilterModal @success="gridApi.reload()" />
 
     <Grid table-title="接口路由列表" table-title-help="管理网关请求路由匹配规则、请求/响应转换以及安全数据过滤">
       <template #toolbar-tools>
@@ -370,12 +451,11 @@ function getMethodTagTheme(method?: string) {
             {{ row.headers ? row.headers.length : 0 }}
           </Tag>
           <Button
-            shape="circle"
             size="small"
             theme="primary"
             variant="text"
             title="配置请求头转换"
-            @click="handleOpenSubConfig(row, 'headers')"
+            @click="handleOpenHeader(row)"
           >
             <template #icon>
               <IconifyIcon class="text-sm" icon="mdi:pencil-outline" />
@@ -395,12 +475,11 @@ function getMethodTagTheme(method?: string) {
             {{ row.paths ? row.paths.length : 0 }}
           </Tag>
           <Button
-            shape="circle"
             size="small"
             theme="primary"
             variant="text"
             title="配置路径转换"
-            @click="handleOpenSubConfig(row, 'paths')"
+            @click="handleOpenPath(row)"
           >
             <template #icon>
               <IconifyIcon class="text-sm" icon="mdi:pencil-outline" />
@@ -420,12 +499,11 @@ function getMethodTagTheme(method?: string) {
             {{ row.params ? row.params.length : 0 }}
           </Tag>
           <Button
-            shape="circle"
             size="small"
             theme="primary"
             variant="text"
             title="配置参数转换"
-            @click="handleOpenSubConfig(row, 'params')"
+            @click="handleOpenParam(row)"
           >
             <template #icon>
               <IconifyIcon class="text-sm" icon="mdi:pencil-outline" />
@@ -445,12 +523,11 @@ function getMethodTagTheme(method?: string) {
             {{ row.requests ? row.requests.length : 0 }}
           </Tag>
           <Button
-            shape="circle"
             size="small"
             theme="primary"
             variant="text"
             title="配置请求体转换"
-            @click="handleOpenSubConfig(row, 'requests')"
+            @click="handleOpenRequest(row)"
           >
             <template #icon>
               <IconifyIcon class="text-sm" icon="mdi:pencil-outline" />
@@ -470,12 +547,11 @@ function getMethodTagTheme(method?: string) {
             {{ row.responses ? row.responses.length : 0 }}
           </Tag>
           <Button
-            shape="circle"
             size="small"
             theme="primary"
             variant="text"
             title="配置响应体转换"
-            @click="handleOpenSubConfig(row, 'responses')"
+            @click="handleOpenResponse(row)"
           >
             <template #icon>
               <IconifyIcon class="text-sm" icon="mdi:pencil-outline" />
@@ -495,12 +571,11 @@ function getMethodTagTheme(method?: string) {
             {{ row.filters ? row.filters.length : 0 }}
           </Tag>
           <Button
-            shape="circle"
             size="small"
             theme="primary"
             variant="text"
             title="配置数据过滤"
-            @click="handleOpenSubConfig(row, 'filters')"
+            @click="handleOpenFilter(row)"
           >
             <template #icon>
               <IconifyIcon class="text-sm" icon="mdi:pencil-outline" />

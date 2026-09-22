@@ -109,3 +109,20 @@ export type FilterPageListModel = BasicFetchResult<FilterItem>;
  * 过滤关联关系分页返回结构
  */
 export type FilterRelationPageListModel = BasicFetchResult<FilterRelationItem>;
+
+/**
+ * 关联信息单个返回结构
+ */
+export type FilterRelationContent = {
+  content: FilterRelationItem;
+  meta?: any;
+};
+
+/**
+ * 关联信息列表返回结构
+ */
+export type FilterRelationContentList = {
+  content: FilterRelationItem[];
+  meta?: any;
+};
+

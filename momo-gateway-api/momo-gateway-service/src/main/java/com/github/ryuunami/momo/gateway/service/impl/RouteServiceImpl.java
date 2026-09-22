@@ -9,6 +9,7 @@ import com.github.ryuunami.momo.gateway.repository.*;
 import com.github.ryuunami.momo.gateway.service.RouteService;
 import com.github.ryuunami.momo.gateway.utils.*;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.event.RefreshRoutesEvent;
 import org.springframework.cloud.gateway.filter.FilterDefinition;
@@ -23,8 +24,6 @@ import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
-import reactor.util.function.Tuple7;
-import reactor.util.function.Tuple8;
 
 import java.net.URI;
 import java.time.LocalDateTime;
@@ -58,18 +57,18 @@ public class RouteServiceImpl implements RouteService, ApplicationEventPublisher
     private String consumerGroup;
 
     @Override
-    public void setApplicationEventPublisher(ApplicationEventPublisher publisher) {
+    public void setApplicationEventPublisher(@NonNull ApplicationEventPublisher publisher) {
         this.publisher = publisher;
     }
 
     @Override
     public Mono<String> reloadRoute() {
-        Mono<List<RouteModel>> interFaceModels = getRouteModels(null, null);
+        Mono<List<RouteModel>> routeModels = getRouteModels(null, null);
         // 原路由
         Mono<List<RouteDefinition>> originRouteFlux = routeDefinitionRepository.getRouteDefinitions().collectList();
 
-        return Mono.zip(interFaceModels, originRouteFlux).flatMap(v -> {
-            List<RouteModel> interfaceModels = v.getT1();
+        return Mono.zip(routeModels, originRouteFlux).flatMap(v -> {
+            List<RouteModel> routes = v.getT1();
             List<RouteDefinition> originRoutes = v.getT2();
 
             Map<String, RouteDefinition> originRouteMap = originRoutes.stream()
@@ -81,18 +80,18 @@ public class RouteServiceImpl implements RouteService, ApplicationEventPublisher
             List<RouteDefinition> toSaveRoutes = new ArrayList<>();
             Set<String> validRouteIds = new HashSet<>();
 
-            for (RouteModel route : interfaceModels) {
+            for (RouteModel route : routes) {
                 validRouteIds.add(route.getServiceRouteId());
                 List<RouteDefinition> routeDefinitions = convertRoute(route);
                 if (CollectionUtils.isEmpty(routeDefinitions)) {
                     continue;
                 }
                 RouteDefinition mainRoute = routeDefinitions.getFirst();
-                String newMd5 = (mainRoute.getMetadata() != null && mainRoute.getMetadata().get("md5") != null)
+                String newMd5 = mainRoute.getMetadata().get("md5") != null
                         ? String.valueOf(mainRoute.getMetadata().get("md5")) : "";
 
                 RouteDefinition origin = originRouteMap.get(route.getServiceRouteId());
-                String oldMd5 = (origin != null && origin.getMetadata() != null && origin.getMetadata().get("md5") != null)
+                String oldMd5 = origin != null && origin.getMetadata().get("md5") != null
                         ? String.valueOf(origin.getMetadata().get("md5")) : "";
 
                 // 未发生变化的不更新
@@ -129,7 +128,7 @@ public class RouteServiceImpl implements RouteService, ApplicationEventPublisher
     public Mono<String> reloadRoute(String serviceId, String serviceRouteId) {
         Mono<List<RouteModel>> routeModels = getRouteModels(serviceId, serviceRouteId);
         Mono<List<RouteDefinition>> originRouteFlux = routeDefinitionRepository.getRouteDefinitions()
-                .filter(r -> r != null && serviceRouteId.equals(r.getId()))
+                .filter(r -> serviceRouteId.equals(r.getId()))
                 .collectList();
 
         return Mono.zip(routeModels, originRouteFlux).flatMap(v -> {
@@ -149,14 +148,14 @@ public class RouteServiceImpl implements RouteService, ApplicationEventPublisher
             }
 
             RouteDefinition mainRoute = routeDefinitions.getFirst();
-            String newMd5 = (mainRoute.getMetadata() != null && mainRoute.getMetadata().get("md5") != null)
+            String newMd5 = mainRoute.getMetadata().get("md5") != null
                     ? String.valueOf(mainRoute.getMetadata().get("md5")) : "";
 
             RouteDefinition origin = originRoutes.stream()
                     .filter(r -> serviceRouteId.equals(r.getId()))
                     .findFirst().orElse(null);
 
-            String oldMd5 = (origin != null && origin.getMetadata() != null && origin.getMetadata().get("md5") != null)
+            String oldMd5 = origin != null && origin.getMetadata().get("md5") != null
                     ? String.valueOf(origin.getMetadata().get("md5")) : "";
 
             if (origin != null && newMd5.equals(oldMd5)) {
