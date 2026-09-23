@@ -104,5 +104,14 @@ public interface ConfFilterService {
      * @return 完成信号
      */
     Mono<Void> deleteFilterRelation(String relationId);
+
+    /**
+     * 删除指定过滤配置下的所有关联信息
+     *
+     * @param filterId 过滤ID
+     * @return 完成信号
+     */
+    Mono<Void> deleteAllFilterRelations(String filterId);
 }
+
 

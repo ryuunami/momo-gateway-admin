@@ -25,7 +25,7 @@ public class FilterEntity {
     // 过滤ID
     @Id
     @NotNull
-    @Size(max = 32)
+    @Size(max = 50)
     @Column(value = "filter_id")
     private String filterId;
 

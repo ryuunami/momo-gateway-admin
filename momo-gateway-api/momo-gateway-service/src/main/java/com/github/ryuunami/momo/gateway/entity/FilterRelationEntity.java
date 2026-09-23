@@ -25,12 +25,12 @@ public class FilterRelationEntity {
     // 过滤关联ID
     @Id
     @NotNull
-    @Size(max = 32)
+    @Size(max = 50)
     @Column(value = "filter_relation_id")
     private String filterRelationId;
 
     // 过滤ID
-    @Size(max = 32)
+    @Size(max = 50)
     @Column(value = "filter_id")
     private String filterId;
 

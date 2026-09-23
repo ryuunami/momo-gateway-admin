@@ -20,6 +20,7 @@ import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
@@ -119,7 +120,7 @@ public class ConfFilterServiceImpl implements ConfFilterService {
                     return filterRepository.insert(filterEntity)
                             .then(relationEntities.isEmpty()
                                     ? Mono.empty()
-                                    : filterRelationRepository.saveAll(relationEntities).then())
+                                    : Flux.fromIterable(relationEntities).concatMap(filterRelationRepository::insert).then())
                             .thenReturn(filterVo);
                 });
     }
@@ -153,7 +154,7 @@ public class ConfFilterServiceImpl implements ConfFilterService {
                                                 .relationId(relationId)
                                                 .build())
                                         .toList();
-                                return filterRelationRepository.saveAll(relationEntities).then();
+                                return Flux.fromIterable(relationEntities).concatMap(filterRelationRepository::insert).then();
                             }));
                 });
     }
@@ -173,24 +174,7 @@ public class ConfFilterServiceImpl implements ConfFilterService {
                     }
                     FilterMapper.INSTANCE.updateEntity(filterVo, entity);
                     entity.setUpdateTime(LocalDateTime.now());
-
-                    List<FilterRelationVo> relationVos = filterVo.getRelations();
-                    List<FilterRelationEntity> newRelationEntities = new ArrayList<>();
-                    if (relationVos != null && !relationVos.isEmpty()) {
-                        for (FilterRelationVo rVo : relationVos) {
-                            if (!StringUtils.hasText(rVo.getFilterRelationId())) {
-                                rVo.setFilterRelationId(UuidUtil.get32UUID());
-                            }
-                            rVo.setFilterId(entity.getFilterId());
-                            newRelationEntities.add(FilterRelationMapper.INSTANCE.toEntity(rVo));
-                        }
-                    }
-
                     return filterRepository.save(entity)
-                            .then(filterRelationRepository.deleteByFilterId(entity.getFilterId()))
-                            .then(newRelationEntities.isEmpty()
-                                    ? Mono.empty()
-                                    : filterRelationRepository.saveAll(newRelationEntities).then())
                             .thenReturn(filterVo);
                 }));
     }
@@ -241,7 +225,7 @@ public class ConfFilterServiceImpl implements ConfFilterService {
                             relationVo.setFilterRelationId(UuidUtil.get32UUID());
                             relationVo.setFilterId(filterId);
                             FilterRelationEntity entity = FilterRelationMapper.INSTANCE.toEntity(relationVo);
-                            return filterRelationRepository.save(entity)
+                            return filterRelationRepository.insert(entity)
                                     .map(FilterRelationMapper.INSTANCE::toVO);
                         }));
     }
@@ -270,5 +254,12 @@ public class ConfFilterServiceImpl implements ConfFilterService {
     public Mono<Void> deleteFilterRelation(String relationId) {
         return filterRelationRepository.deleteById(relationId);
     }
+
+    @Override
+    @Transactional
+    public Mono<Void> deleteAllFilterRelations(String filterId) {
+        return filterRelationRepository.deleteByFilterId(filterId);
+    }
 }
+
 

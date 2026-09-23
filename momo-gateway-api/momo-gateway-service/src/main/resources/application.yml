@@ -1,6 +1,9 @@
 server:
   port: 30200
-
+gateway:
+  access-log-filter: ${gateway-config.gateway.access-log-filter}
+  access-log-rtn-log-max-length: ${gateway-config.gateway.access-log-rtn-log-max-length}
+  anonymous-user-header: ${gateway-config.gateway.anonymous-user-header}
 spring:
   config:
     import: classpath:application-redis-${gateway-config.redis.mode}.yml

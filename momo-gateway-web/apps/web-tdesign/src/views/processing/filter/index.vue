@@ -14,6 +14,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCodeDataByType } from '#/api/gateway/conf-code';
 import {
   changeFilterEnable,
+  deleteAllFilterRelations,
   deleteFilter,
   pageFilter,
 } from '#/api/gateway/conf-filter';
@@ -65,7 +66,7 @@ const gridOptions: VxeGridProps<FilterItem> = {
       fixed: 'right',
       slots: { default: 'action' },
       title: '操作',
-      width: 220,
+      width: 240,
     },
   ],
   expandConfig: {
@@ -221,10 +222,21 @@ async function handleDeleteFilter(row: FilterItem) {
   if (!row.filterId) return;
   try {
     await deleteFilter(row.filterId);
-    message.success('已全部删除该过滤配置及其所有关联数据！');
+    message.success('删除过滤配置成功！');
     gridApi.reload();
   } catch (error) {
     console.error('删除过滤配置失败:', error);
+  }
+}
+
+async function handleDeleteAllRelations(row: FilterItem) {
+  if (!row.filterId) return;
+  try {
+    await deleteAllFilterRelations(row.filterId);
+    message.success('已清空该过滤配置下的所有关联数据！');
+    gridApi.reload();
+  } catch (error) {
+    console.error('删除关联数据失败:', error);
   }
 }
 </script>
@@ -281,16 +293,22 @@ async function handleDeleteFilter(row: FilterItem) {
       <!-- 操作列 -->
       <template #action="{ row }">
         <Space>
-          <Link theme="primary" @click="handleAddRelation(row)">新增关联</Link>
-          <Link theme="default" @click="handleEdit(row)">编辑配置</Link>
+          <Link theme="primary" @click="handleEdit(row)">编辑配置</Link>
           <Popconfirm
-            content="确认删除此过滤配置及全部关联数据吗？"
+            content="确认删除此配置下的全部关联数据吗？"
+            @confirm="handleDeleteAllRelations(row)"
+          >
+            <Link theme="warning">删除全部关联</Link>
+          </Popconfirm>
+          <Popconfirm
+            content="确认删除此过滤配置吗？"
             @confirm="handleDeleteFilter(row)"
           >
-            <Link theme="danger">全部删除</Link>
+            <Link theme="danger">删除</Link>
           </Popconfirm>
         </Space>
       </template>
     </Grid>
   </Page>
 </template>
+

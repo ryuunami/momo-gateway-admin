@@ -128,5 +128,13 @@ public class ConfFilterController {
             @Parameter(description = "关联信息ID") @PathVariable String relationId) {
         return ResponseFlux.noContent(confFilterService.deleteFilterRelation(relationId));
     }
+
+    @Operation(summary = "删除过滤配置的所有关联列表", description = "删除指定过滤配置下的所有关联信息")
+    @DeleteMapping("/{id}/relations")
+    public Mono<ResponseEntity<Void>> deleteAllFilterRelations(
+            @Parameter(description = "过滤配置ID") @PathVariable String id) {
+        return ResponseFlux.noContent(confFilterService.deleteAllFilterRelations(id));
+    }
 }
+
 

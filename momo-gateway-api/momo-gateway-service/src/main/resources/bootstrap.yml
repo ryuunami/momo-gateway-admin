@@ -1,5 +1,8 @@
 gateway-config:
   gateway:
+    access-log-filter: ${GATEWAY_ACCESS_LOG_FILTER:true}
+    access-log-rtn-log-max-length: ${GATEWAY_ACCESS_LOG_RTN_LOG_MAX_LENGTH:1024}
+    anonymous-user-header: ${GATEWAY_ANONYMOUS_USER_HEADER:X-ACCESS}
   swagger:
     enable: ${SWAGGER_ENABLE:true}
     token-url: ${SWAGGER_TOKEN_URL:http://192.168.1.40:8888/auth/oauth/token}

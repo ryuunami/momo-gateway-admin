@@ -14,6 +14,7 @@ import org.reactivestreams.Publisher;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.cloud.gateway.filter.NettyWriteResponseFilter;
 import org.springframework.cloud.gateway.route.Route;
 import org.springframework.core.Ordered;
 import org.springframework.core.io.buffer.DataBuffer;
@@ -42,26 +43,26 @@ import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.G
 /**
  * 网关访问日志拦截记录
  *
- * @author bo.liu
- * @version 1.0
- * @since 2023/9/4 17:18
+ * @author ryuunami
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class AccessGlobalFilter implements GlobalFilter, Ordered {
 
-    @Value("${gateway.access-log-filter:0}")
-    private int accessLogFilter;
+    @Value("${gateway.access-log-filter:false}")
+    private boolean accessLogFilter;
     @Value("${gateway.access-log-rtn-log-max-length:1024}")
     private int rtnLogMaxLength;
+    @Value("${gateway.anonymous-user-header:X-ACCESS}")
+    private String anonymousUserHeader;
 
     private static final Set<String> BODY_METHODS = Set.of("POST", "PUT", "PATCH");
 
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        if (accessLogFilter == 0) {
+        if (!accessLogFilter) {
             return chain.filter(exchange);
         }
         ServerHttpRequest request = exchange.getRequest();
@@ -71,17 +72,17 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
         boolean hasAuth = tokenList != null
                 && !tokenList.isEmpty()
                 && tokenList.stream().anyMatch(x -> x.toLowerCase().startsWith("bearer ") && x.length() > 40);
-        boolean isGetDelete = request.getMethod().toString().equalsIgnoreCase("get")
-                || request.getMethod().toString().equalsIgnoreCase("delete");
+        boolean isGetDelete = request.getMethod().name().equalsIgnoreCase("get")
+                || request.getMethod().name().equalsIgnoreCase("delete");
         boolean jsonRequest = Objects.nonNull(contentType) &&
                 contentType.toString().contains(MediaType.APPLICATION_JSON_VALUE)
-                && BODY_METHODS.contains(request.getMethod().toString().toUpperCase());
+                && BODY_METHODS.contains(request.getMethod().name().toUpperCase());
         // 匿名用户访问需求
-        List<String> accessList = headers.get("X-ACCESS");
+        List<String> accessList = headers.get(anonymousUserHeader);
         boolean isAnonymous = accessList != null && !accessList.isEmpty();
         // 有用户或者明确是匿名用户的情况
         if ((hasAuth || isAnonymous) && (isGetDelete || jsonRequest)) {
-            // 响应体长度取得
+            // 响应体长度取得与响应体截取装饰器
             ServerHttpResponseDecorator decoratedResponse = new ServerHttpResponseDecorator(exchange.getResponse()) {
                 @Override
                 public Mono<Void> writeWith(Publisher<? extends DataBuffer> body) {
@@ -95,16 +96,17 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
                             int totalLen = (lenObj != null ? Integer.parseInt(lenObj.toString()) : 0) + currentChunkSize;
                             exchange.getAttributes().put(RouteAttribute.RTN_LENGTH.val(), totalLen);
 
-                            // 2. 截取并记录响应体内容（限制1KB以内），合并处理减少性能消耗
+                            // 2. 截取并记录响应体内容（限制1KB以内），仅对 POST 请求处理，且按需读取避免大 Chunk 内存浪费
                             String contentEncoding = exchange.getResponse().getHeaders().getFirst(HttpHeaders.CONTENT_ENCODING);
                             boolean isCompressed = "gzip".equalsIgnoreCase(contentEncoding);
-                            if (!isCompressed && "POST".equalsIgnoreCase(request.getMethod().toString())) {
+                            if (!isCompressed && "POST".equalsIgnoreCase(request.getMethod().name())) {
                                 Object bodyObj = exchange.getAttributes().get(RouteAttribute.RTN_BODY.val());
                                 String existingBody = bodyObj != null ? bodyObj.toString() : "";
 
                                 if (existingBody.length() < rtnLogMaxLength) {
-                                    byte[] content = new byte[currentChunkSize];
-                                    dataBuffer.asByteBuffer().get(content);
+                                    int readLen = Math.min(currentChunkSize, rtnLogMaxLength - existingBody.length());
+                                    byte[] content = new byte[readLen];
+                                    dataBuffer.asByteBuffer().get(content, 0, readLen);
                                     String chunkStr = new String(content, StandardCharsets.UTF_8);
                                     String newBody = existingBody + chunkStr;
                                     if (newBody.length() > rtnLogMaxLength) {
@@ -118,20 +120,42 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
                     }
                     return super.writeWith(body);
                 }
+
+                @Override
+                public Mono<Void> writeAndFlushWith(Publisher<? extends Publisher<? extends DataBuffer>> body) {
+                    return writeWith(Flux.from(body).flatMapSequential(p -> p));
+                }
             };
 
-            return cacheRequestBody(exchange, (serverHttpRequest) -> {
-                        // don't mutate and build if same request object
-                        if (serverHttpRequest == exchange.getRequest()) {
-                            return chain.filter(exchange);
-                        }
-                        return chain.filter(exchange.mutate()
+            if (jsonRequest) {
+                // 有请求体（POST/PUT/PATCH JSON）：缓存请求体并记录日志
+                return cacheRequestBody(exchange, (serverHttpRequest) ->
+                        chain.filter(exchange.mutate()
                                 .request(serverHttpRequest)
                                 .response(decoratedResponse)
-                                .build());
+                                .build())
+                ).doFinally(signalType -> {
+                    try {
+                        logRequest(exchange, null);
+                    } catch (Exception e) {
+                        log.warn("#0001：网关token参数解析错误: {}", e.getMessage());
                     }
-            );
-        } else if (request.getPath().value().startsWith("/auth/oauth/token")) {
+                });
+            } else {
+                // 无请求体（GET/DELETE）：无需执行 cacheRequestBody，避免无谓开销
+                exchange.getAttributes().put(RouteAttribute.START_TIME.val(), System.currentTimeMillis());
+                return chain.filter(exchange.mutate()
+                                .response(decoratedResponse)
+                                .build())
+                        .doFinally(signalType -> {
+                            try {
+                                logRequest(exchange, null);
+                            } catch (Exception e) {
+                                log.warn("#0001：网关token参数解析错误: {}", e.getMessage());
+                            }
+                        });
+            }
+        } else if (request.getPath().value().startsWith("/auth/oauth2/token")) {
             // 登录请求处理
             exchange.getAttributes().put(RouteAttribute.START_TIME.val(), System.currentTimeMillis());
             ServerHttpResponseDecorator decoratedResponse = new ServerHttpResponseDecorator(exchange.getResponse()) {
@@ -147,33 +171,43 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
                                     exchange.getAttributes().put(RouteAttribute.RTN_BODY.val(),
                                             exchange.getAttributes().containsKey(RouteAttribute.RTN_BODY.val()) ?
                                                     exchange.getAttributes().get(RouteAttribute.RTN_BODY.val()).toString() + s : s);
-                                    byte[] uppedContent = new String(content, StandardCharsets.UTF_8).getBytes();
                                     DataBufferFactory bufferFactory = exchange.getResponse().bufferFactory();
-                                    return bufferFactory.wrap(uppedContent);
+                                    return bufferFactory.wrap(content);
                                 })
                         );
                     }
                     return super.writeWith(body);
                 }
+
+                @Override
+                public Mono<Void> writeAndFlushWith(Publisher<? extends Publisher<? extends DataBuffer>> body) {
+                    return writeWith(Flux.from(body).flatMapSequential(p -> p));
+                }
             };
             return chain.filter(exchange.mutate()
                             .response(decoratedResponse)
                             .build())
-                    .then(Mono.fromRunnable(() -> {
+                    .doFinally(signalType -> {
                         String rtnBody = exchange.getAttribute(RouteAttribute.RTN_BODY.val());
-                        JSONObject jsonObject = JSON.parseObject(rtnBody);
-                        if (jsonObject != null && jsonObject.containsKey("access_token")) {
-                            String accessToken = jsonObject.getString("access_token");
-                            logRequest(exchange, accessToken);
+                        if (StringUtils.isNotBlank(rtnBody)) {
+                            try {
+                                JSONObject jsonObject = JSON.parseObject(rtnBody);
+                                if (jsonObject != null && jsonObject.containsKey("access_token")) {
+                                    String accessToken = jsonObject.getString("access_token");
+                                    logRequest(exchange, accessToken);
+                                }
+                            } catch (Exception e) {
+                                log.warn("#0002：网关登录token参数解析错误: {}", e.getMessage());
+                            }
                         }
-                    }));
+                    });
         }
         return chain.filter(exchange);
     }
 
     @Override
     public int getOrder() {
-        return -1;
+        return NettyWriteResponseFilter.WRITE_RESPONSE_FILTER_ORDER - 1;
     }
 
     private Mono<Void> cacheRequestBody(ServerWebExchange exchange,
@@ -183,9 +217,11 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
         // Join all the DataBuffers so we have a single DataBuffer for the body
         return DataBufferUtils.join(exchange.getRequest().getBody())
                 .defaultIfEmpty(factory.wrap(new EmptyByteBuf(factory.getByteBufAllocator())))
-                .map((dataBuffer) -> {
+                .flatMap((dataBuffer) -> {
                     byte[] bytes = new byte[dataBuffer.readableByteCount()];
                     dataBuffer.read(bytes);
+                    DataBufferUtils.release(dataBuffer); // 必须释放，防止直接内存泄漏
+
                     String bodyString = new String(bytes, StandardCharsets.UTF_8);
                     // 100K以上截取，防止内存溢出
                     // 记录后续过滤器需要取得的信息
@@ -199,22 +235,16 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
                         return Mono.just(buffer);
                     });
 
-                    return (ServerHttpRequest) new ServerHttpRequestDecorator(
+                    ServerHttpRequest mutatedRequest = new ServerHttpRequestDecorator(
                             exchange.getRequest()) {
                         @Override
                         public Flux<DataBuffer> getBody() {
                             return cachedFlux;
                         }
                     };
-                }).switchIfEmpty(Mono.just(exchange.getRequest())).flatMap(function).then(
-                        Mono.fromRunnable(() -> {
-                            try {
-                                logRequest(exchange, null);
-                            } catch (Exception e) {
-                                log.warn("#0001：网关token参数解析错误" + e.getMessage());
-                            }
-                        })
-                );
+
+                    return function.apply(mutatedRequest);
+                });
     }
 
     private void logRequest(ServerWebExchange exchange, String loginToken) {
@@ -264,6 +294,12 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
         }
 
         Route route = exchange.getAttribute(GATEWAY_ROUTE_ATTR);
+        String serverAddress = "";
+        if (route != null && route.getUri() != null) {
+            int port = route.getUri().getPort();
+            serverAddress = route.getUri().getHost() + (port > 0 ? ":" + port : "");
+        }
+
         List<String> remoteIps = request.getHeaders().get("x-forwarded-for");
         String remoteIp;
         if (remoteIps != null && !remoteIps.isEmpty()) {
@@ -286,11 +322,10 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
                 .orgName(jwtCreateInfo.getOrgName())
                 .roles(jwtCreateInfo.getRoles())
                 .clientId(jwtCreateInfo.getClientId())
-                .serverAddress(route == null ? "" :
-                        route.getUri().getHost() + ":" + route.getUri().getPort())
+                .serverAddress(serverAddress)
                 .serverAddressOrigin(exchange.getAttribute(RouteAttribute.SERVER_ORIGIN.val()))
                 .path(request.getPath().value())
-                .method(request.getMethod().toString().toUpperCase())
+                .method(request.getMethod().name().toUpperCase())
                 .ip(remoteIp)
                 .userAgent(userAgent)
                 .token(userToken)

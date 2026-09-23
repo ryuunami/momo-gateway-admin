@@ -130,3 +130,13 @@ export async function deleteFilterRelation(relationId: string) {
   );
 }
 
+/**
+ * 删除过滤配置的所有关联信息（清空所有子项）
+ */
+export async function deleteAllFilterRelations(filterId: string) {
+  return gatewayRequestClient.delete<void>(
+    Api.FilterRelations.replace('{id}', filterId),
+  );
+}
+
+
