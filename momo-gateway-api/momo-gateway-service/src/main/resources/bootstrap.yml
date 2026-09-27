@@ -35,6 +35,10 @@ gateway-config:
   http:
     connect-timeout: ${HTTP_CONNECT_TIMEOUT:10000}
     response-timeout: ${HTTP_RESPONSE_TIMEOUT:60000}
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:8.140.231.75:9092}
+    topic: ${KAFKA_ACCESS_LOG_TOPIC:momo-gateway-access-log}
 spring:
   application:
     name: momo-gateway

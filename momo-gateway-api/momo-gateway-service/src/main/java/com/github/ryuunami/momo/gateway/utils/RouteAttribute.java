@@ -13,7 +13,6 @@ public enum RouteAttribute {
     BODY_JSON("GW_BODY_JSON", "请求体JSON"),
     TOKEN_USER("GW_TOKEN_USER", "用户使用token"),
     TOKEN_CREATE("GW_TOKEN_CREATE", "系统生成token"),
-    SERVER_ORIGIN("GW_SERVER_ORIGIN", "原服务器地址"),
     HEADER_MODIFY("GW_HEADER_MODIFY", "请求头修改"),
     PATH_MODIFY("GW_PATH_MODIFY", "请求路径修改"),
     PARAM_MODIFY("GW_PARAM_MODIFY", "请求参数修改"),

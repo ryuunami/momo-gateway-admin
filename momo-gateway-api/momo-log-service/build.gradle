@@ -1,0 +1,22 @@
+description 'MOMO LOG'
+
+dependencies {
+    implementation(project(':momo-common')) {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-webflux'
+    }
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.cloud:spring-cloud-starter'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.data:spring-data-commons'
+    // Spring Boot 4 需要使用 spring-boot-starter-kafka 来获得自动配置支持
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
+    implementation libraries.'fastjson2'
+    implementation libraries.'springdoc-openapi-starter-webmvc-ui'
+    implementation libraries.'clickhouse-jdbc'
+    runtimeOnly libraries.'mysql-connector-j'
+    implementation libraries.'httpclient5'
+    implementation libraries.'json-path'
+}

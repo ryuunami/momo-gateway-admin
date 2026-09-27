@@ -33,15 +33,10 @@ public class AccessLogVo {
     private String orgName;
     @Schema(title = "角色")
     private String roles;
-    @Schema(title = "日志来源ID")
-    @Builder.Default
-    private String resourceId = "gateway";
     @Schema(title = "客户端ID")
     private String clientId;
     @Schema(title = "服务地址")
     private String serverAddress;
-    @Schema(title = "原服务地址")
-    private String serverAddressOrigin;
     @Schema(title = "访问路径")
     private String path;
     @Schema(title = "请求方法")

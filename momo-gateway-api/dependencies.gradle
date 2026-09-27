@@ -8,6 +8,7 @@ ext.versions = [
         querydsl              : '7.3.0',
         mysql                 : '8.4.0',
         r2dbcmysql            : '1.0.4',
+        clickhouse            : '0.9.5',
         springdoc             : '3.0.3',
         fastjson              : '2.0.62',
         jsonpath              : '2.10.0',
@@ -33,4 +34,5 @@ ext.libraries = [
         'json-path'                                  : "com.jayway.jsonpath:json-path:${versions.jsonpath}",
         'caffeine'                                   : "com.github.ben-manes.caffeine:caffeine:${versions.caffeine}",
         'httpclient5'                                : "org.apache.httpcomponents.client5:httpclient5:${versions.httpclient5}",
+        'clickhouse-jdbc'                            : "com.clickhouse:clickhouse-jdbc:${versions.clickhouse}",
 ]

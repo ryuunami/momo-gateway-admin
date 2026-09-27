@@ -27,6 +27,8 @@ import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.http.server.reactive.ServerHttpResponseDecorator;
+import com.github.ryuunami.momo.gateway.service.AccessLogKafkaProducer;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
@@ -49,6 +51,8 @@ import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.G
 @Component
 @RequiredArgsConstructor
 public class AccessGlobalFilter implements GlobalFilter, Ordered {
+
+    private final ObjectProvider<AccessLogKafkaProducer> accessLogKafkaProducerProvider;
 
     @Value("${gateway.access-log-filter:false}")
     private boolean accessLogFilter;
@@ -188,17 +192,21 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
                             .response(decoratedResponse)
                             .build())
                     .doFinally(signalType -> {
+                        String accessToken = null;
                         String rtnBody = exchange.getAttribute(RouteAttribute.RTN_BODY.val());
                         if (StringUtils.isNotBlank(rtnBody)) {
                             try {
                                 JSONObject jsonObject = JSON.parseObject(rtnBody);
                                 if (jsonObject != null && jsonObject.containsKey("access_token")) {
-                                    String accessToken = jsonObject.getString("access_token");
-                                    logRequest(exchange, accessToken);
+                                    accessToken = jsonObject.getString("access_token");
                                 }
-                            } catch (Exception e) {
-                                log.warn("#0002：网关登录token参数解析错误: {}", e.getMessage());
+                            } catch (Exception ignored) {
                             }
+                        }
+                        try {
+                            logRequest(exchange, accessToken);
+                        } catch (Exception e) {
+                            log.warn("#0002：网关登录token参数解析错误: {}", e.getMessage());
                         }
                     });
         }
@@ -284,13 +292,13 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
             userToken = loginToken;
         }
 
-        if (StringUtils.isBlank(userToken)) {
-            if (StringUtils.isBlank(createToken)) {
-                return;
-            }
+        // 解析 Token：优先级 userToken -> createToken -> 兜底空对象（保证匿名请求或登录失败时不被丢弃）
+        if (StringUtils.isNotBlank(userToken)) {
+            jwtCreateInfo = JwtUtils.convertJwt(userToken);
+        } else if (StringUtils.isNotBlank(createToken)) {
             jwtCreateInfo = JwtUtils.convertJwt(createToken);
         } else {
-            jwtCreateInfo = JwtUtils.convertJwt(userToken);
+            jwtCreateInfo = new JwtCreateInfo();
         }
 
         Route route = exchange.getAttribute(GATEWAY_ROUTE_ATTR);
@@ -303,15 +311,16 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
         List<String> remoteIps = request.getHeaders().get("x-forwarded-for");
         String remoteIp;
         if (remoteIps != null && !remoteIps.isEmpty()) {
-            remoteIp = remoteIps.get(0);
+            remoteIp = remoteIps.get(0).split(",")[0].trim();
         } else {
-            remoteIp = request.getRemoteAddress() == null ? "" : request.getRemoteAddress().toString();
+            remoteIp = request.getRemoteAddress() == null ? "" : request.getRemoteAddress().getHostString();
         }
         List<String> userAgentList = request.getHeaders().get("User-Agent");
         String userAgent = "";
         if (userAgentList != null && !userAgentList.isEmpty()) {
             userAgent = String.join(",", userAgentList);
         }
+        boolean isLoginRequest = request.getPath().value().startsWith("/auth/oauth2/token");
         AccessLogVo accessLog = AccessLogVo.builder()
                 .dataTime(startTime)
                 .userId(jwtCreateInfo.getUserId())
@@ -323,7 +332,6 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
                 .roles(jwtCreateInfo.getRoles())
                 .clientId(jwtCreateInfo.getClientId())
                 .serverAddress(serverAddress)
-                .serverAddressOrigin(exchange.getAttribute(RouteAttribute.SERVER_ORIGIN.val()))
                 .path(request.getPath().value())
                 .method(request.getMethod().name().toUpperCase())
                 .ip(remoteIp)
@@ -340,8 +348,17 @@ public class AccessGlobalFilter implements GlobalFilter, Ordered {
                 .pathModify(exchange.getAttribute(RouteAttribute.PATH_MODIFY.val()))
                 .paramModify(exchange.getAttribute(RouteAttribute.PARAM_MODIFY.val()))
                 .bodyModify(exchange.getAttribute(RouteAttribute.BODY_MODIFY.val()))
-                .isLogin(loginToken != null)
+                .isLogin(isLoginRequest)
                 .build();
-        log.info("{}", JSON.toJSONString(accessLog));
+
+        String logJson = JSON.toJSONString(accessLog);
+        // 1. 本地日志输出
+        log.info("{}", logJson);
+
+        // 2. 异步推入 Kafka（若配置启用）
+        AccessLogKafkaProducer producer = accessLogKafkaProducerProvider.getIfAvailable();
+        if (producer != null) {
+            producer.sendAccessLogAsync(logJson);
+        }
     }
 }
