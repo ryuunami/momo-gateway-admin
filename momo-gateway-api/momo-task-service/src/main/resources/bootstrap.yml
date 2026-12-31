@@ -1,10 +1,10 @@
 task-config:
   swagger:
     enable: ${SWAGGER_ENABLE:true}
-    token-url: ${SWAGGER_TOKEN_URL:http://192.168.1.40:8888/auth/oauth/token}
+    token-url: ${SWAGGER_TOKEN_URL:http://127.0.0.1:30100/auth/oauth2/token}
   mysql:
-    host: ${MYSQL_HOST:8.140.231.75}
-    port: ${MYSQL_PORT:53666}
+    host: ${MYSQL_HOST:127.0.0.1}
+    port: ${MYSQL_PORT:3306}
     username: ${MYSQL_USERNAME:root}
     password: ${MYSQL_PASSWORD:}
     database: ${MYSQL_DATABASE:momo_gateway}
@@ -33,7 +33,7 @@ task-config:
     alert-cooldown-minutes: ${SCHEDULE_ADMIN_ALERT_COOLDOWN_MINUTES:10}
   remote:
     gateway:
-      url: ${REMOTE_GATEWAY_URL:http://127.0.0.1:31000}
+      url: ${REMOTE_GATEWAY_URL:http://127.0.0.1:30200}
       filter-api: ${REMOTE_GATEWAY_FILTER_API:/exchange/cache/init/filter}
 spring:
   application:

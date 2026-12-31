@@ -2,16 +2,16 @@ auth-config:
   redis:
     mode: ${REDIS_MODE:standalone}
     password: ${REDIS_PASSWORD:}
-    host: ${REDIS_HOST:8.140.231.75}
-    port: ${REDIS_PORT:59736}
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
     database: ${REDIS_DATABASE:0}
     cluster:
-      nodes: ${REDIS_CLUSTER_NODES:8.140.231.75:7000,8.140.231.75:7001,8.140.231.75:7002}
+      nodes: ${REDIS_CLUSTER_NODES:127.0.0.1:7000,127.0.0.1:7001,127.0.0.1:7002}
       max-redirects: ${REDIS_CLUSTER_MAX_REDIRECTS:5}
   db:
     type: ${DB_TYPE:mysql}
-    host: ${DB_HOST:8.140.231.75}
-    port: ${DB_PORT:53666}
+    host: ${DB_HOST:127.0.0.1}
+    port: ${DB_PORT:3306}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
     database: ${DB_DATABASE:momo_gateway}

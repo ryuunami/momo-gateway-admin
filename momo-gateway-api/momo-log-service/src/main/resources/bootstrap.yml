@@ -1,18 +1,18 @@
 log-config:
   swagger:
     enable: ${SWAGGER_ENABLE:true}
-    token-url: ${SWAGGER_TOKEN_URL:http://192.168.1.40:8888/auth/oauth2/token}
+    token-url: ${SWAGGER_TOKEN_URL:http://127.0.0.1:30100/auth/oauth2/token}
   db:
     type: ${BD_TYPE:mysql}
-    host: ${DB_HOST:8.140.231.75}
-    port: ${DB_PORT:53666}
+    host: ${DB_HOST:127.0.0.1}
+    port: ${DB_PORT:3306}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
     database: ${DB_DATABASE:momo_gateway}
     driver: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
     params: ${DB_PARAMS:useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai}
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka182:52909}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
     topic: ${KAFKA_TOPIC:momo-gateway-access-log}
     group-id: ${KAFKA_GROUPID:log-group}
     username: ${KAFKA_USERNAME:admin}

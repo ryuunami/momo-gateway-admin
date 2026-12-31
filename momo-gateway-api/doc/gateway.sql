@@ -1,10 +1,10 @@
 /*
  Navicat Premium Dump SQL
 
- Source Server         : 8.140.231.75
+ Source Server         : localhost
  Source Server Type    : MySQL
  Source Server Version : 80407 (8.4.7)
- Source Host           : 8.140.231.75:53666
+ Source Host           : localhost:3306
  Source Schema         : momo_gateway
 
  Target Server Type    : MySQL
