@@ -10,6 +10,7 @@ declare module 'vue-router' {
 export interface VbenAdminProAppConfigRaw {
   VITE_GLOB_AUTH_URL: string;
   VITE_GLOB_GATEWAY_URL: string;
+  VITE_GLOB_TASK_URL: string;
   VITE_GLOB_AUTH_DINGDING_CLIENT_ID: string;
   VITE_GLOB_AUTH_DINGDING_CORP_ID: string;
 }
@@ -24,6 +25,7 @@ interface AuthConfig {
 export interface ApplicationConfig {
   authURL: string;
   gatewayURL: string;
+  taskURL: string;
   auth: AuthConfig;
 }
 

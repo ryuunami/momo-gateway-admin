@@ -24,6 +24,11 @@ export default defineConfig(async () => {
             target: 'http://127.0.0.1:30200',
             ws: true,
           },
+          '/task': {
+            changeOrigin: true,
+            target: 'http://127.0.0.1:34000',
+            ws: true,
+          },
         },
       },
     },

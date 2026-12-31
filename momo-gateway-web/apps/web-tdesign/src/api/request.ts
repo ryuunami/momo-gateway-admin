@@ -18,7 +18,47 @@ import { useAuthStore } from '#/store';
 
 import { refreshTokenApi } from './core';
 
-const { authURL, gatewayURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
+const { authURL, gatewayURL, taskURL } = useAppConfig(
+  import.meta.env,
+  import.meta.env.PROD,
+);
+
+/**
+ * 重新认证逻辑
+ */
+async function doReAuthenticate() {
+  console.warn('Access token or refresh token is invalid or expired. ');
+  const accessStore = useAccessStore();
+  const authStore = useAuthStore();
+  accessStore.setAccessToken(null);
+  if (
+    preferences.app.loginExpiredMode === 'modal' &&
+    accessStore.isAccessChecked
+  ) {
+    accessStore.setLoginExpired(true);
+  } else {
+    await authStore.logout();
+  }
+}
+
+/**
+ * 刷新token逻辑
+ */
+async function doRefreshToken() {
+  const accessStore = useAccessStore();
+  const resp: any = await refreshTokenApi();
+  const newToken = resp.access_token || resp.accessToken;
+  accessStore.setAccessToken(newToken);
+  const newRefreshToken = resp.refresh_token || resp.refreshToken;
+  if (newRefreshToken) {
+    accessStore.setRefreshToken(newRefreshToken);
+  }
+  return newToken;
+}
+
+function formatToken(token: null | string) {
+  return token ? `Bearer ${token}` : null;
+}
 
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   const client = new RequestClient({
@@ -28,49 +68,12 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     timeout: 300_000,
   });
 
-  /**
-   * 重新认证逻辑
-   */
-  async function doReAuthenticate() {
-    console.warn('Access token or refresh token is invalid or expired. ');
-    const accessStore = useAccessStore();
-    const authStore = useAuthStore();
-    accessStore.setAccessToken(null);
-    if (
-      preferences.app.loginExpiredMode === 'modal' &&
-      accessStore.isAccessChecked
-    ) {
-      accessStore.setLoginExpired(true);
-    } else {
-      await authStore.logout();
-    }
-  }
-
-  /**
-   * 刷新token逻辑
-   */
-  async function doRefreshToken() {
-    const accessStore = useAccessStore();
-    const resp: any = await refreshTokenApi();
-    const newToken = resp.access_token || resp.accessToken;
-    accessStore.setAccessToken(newToken);
-    const newRefreshToken = resp.refresh_token || resp.refreshToken;
-    if (newRefreshToken) {
-      accessStore.setRefreshToken(newRefreshToken);
-    }
-    return newToken;
-  }
-
-  function formatToken(token: null | string) {
-    return token ? `Bearer ${token}` : null;
-  }
-
   // 请求头处理
   client.addRequestInterceptor({
     fulfilled: async (config) => {
       const accessStore = useAccessStore();
 
-      if (!config.headers.Authorization || config.__isRetryRequest) {
+      if (!config.headers.Authorization || (config as any).__isRetryRequest) {
         config.headers.Authorization = formatToken(accessStore.accessToken);
       }
       
@@ -143,6 +146,70 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   return client;
 }
 
+/**
+ * Schedule Admin 专用请求客户端：
+ * 1. 复用当前系统 OAuth2 Bearer Token 与自动刷新机制；
+ * 2. 保持原样透传 page/size 查询参数（不改写为 number/size）；
+ * 3. 按 Schedule Admin 的 ApiResponse({ code: 0, message, data }) 结构解包数据。
+ */
+function createScheduleRequestClient(
+  baseURL: string,
+  options?: RequestClientOptions,
+) {
+  const client = new RequestClient({
+    ...options,
+    baseURL,
+    responseReturn: 'data',
+    timeout: 300_000,
+  });
+
+  client.addRequestInterceptor({
+    fulfilled: async (config) => {
+      const accessStore = useAccessStore();
+
+      if (!config.headers.Authorization || (config as any).__isRetryRequest) {
+        config.headers.Authorization = formatToken(accessStore.accessToken);
+      }
+
+      config.headers['Accept-Language'] = preferences.app.locale;
+      return config;
+    },
+  });
+
+  client.addResponseInterceptor(
+    defaultResponseInterceptor({
+      codeField: 'code',
+      dataField: 'data',
+      successCode: 0,
+    }),
+  );
+
+  client.addResponseInterceptor(
+    authenticateResponseInterceptor({
+      client,
+      doReAuthenticate,
+      doRefreshToken,
+      enableRefreshToken: () => preferences.app.enableRefreshToken,
+      formatToken,
+    }),
+  );
+
+  client.addResponseInterceptor(
+    errorMessageResponseInterceptor((msg: string, error) => {
+      const responseData = error?.response?.data ?? {};
+      const errorMessage =
+        responseData?.message ??
+        responseData?.detail ??
+        responseData?.title ??
+        responseData?.error ??
+        '';
+      message.error(errorMessage || msg);
+    }),
+  );
+
+  return client;
+}
+
 function createBaseRequestClient(baseURL: string, options?: RequestClientOptions) {
   const client = new RequestClient({
     ...options,
@@ -179,9 +246,17 @@ function createBaseRequestClient(baseURL: string, options?: RequestClientOptions
   return client;
 }
 
+const normalizedTaskURL = (taskURL || '').replace(/\/+$/, '');
+
 export const authRequestClient = createRequestClient(authURL);
 
 export const gatewayRequestClient = createRequestClient(gatewayURL);
+
+export const taskRequestClient = createRequestClient(taskURL);
+
+export const scheduleRequestClient = createScheduleRequestClient(
+  `${normalizedTaskURL}/task/schedule-admin/api`,
+);
 
 export const baseAuthRequestClient = createBaseRequestClient(authURL);
 

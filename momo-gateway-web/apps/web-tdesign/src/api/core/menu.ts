@@ -2,6 +2,7 @@ import type { RouteRecordStringComponent } from '@vben/types';
 import { useUserStore } from '@vben/stores';
 
 import { useAuthStore } from '#/store';
+import { SCHEDULE_ROUTES } from '#/utils/schedule';
 import type { UserMenuItem } from './user';
 
 export type { UserMenuItem };
@@ -55,6 +56,12 @@ export function transformMenuToRoutes(
     // 特殊页面配置
     if (item.menuId === 'system_dashboard_analytics') {
       routeNode.meta.affixTab = true;
+    }
+    if (
+      cleanPath === SCHEDULE_ROUTES.instances ||
+      cleanPath === SCHEDULE_ROUTES.logs
+    ) {
+      routeNode.meta.fullPathKey = false;
     }
 
     routeMap.set(item.menuId, routeNode);

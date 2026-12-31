@@ -18,11 +18,13 @@ export function useAppConfig(
   const {
     VITE_GLOB_AUTH_URL,
     VITE_GLOB_GATEWAY_URL,
+    VITE_GLOB_TASK_URL,
   } = config;
 
   const applicationConfig: ApplicationConfig = {
     authURL: VITE_GLOB_AUTH_URL,
     gatewayURL: VITE_GLOB_GATEWAY_URL,
+    taskURL: VITE_GLOB_TASK_URL,
     auth: {},
   };
 
