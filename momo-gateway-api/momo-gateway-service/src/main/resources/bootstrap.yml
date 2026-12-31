@@ -5,13 +5,13 @@ gateway-config:
     anonymous-user-header: ${GATEWAY_ANONYMOUS_USER_HEADER:X-ACCESS}
   swagger:
     enable: ${SWAGGER_ENABLE:true}
-    token-url: ${SWAGGER_TOKEN_URL:http://192.168.1.40:8888/auth/oauth/token}
+    token-url: ${SWAGGER_TOKEN_URL:http://127.0.0.1:30200/auth/oauth2/token}
   db:
     type: ${DB_TYPE:mysql}
     host: ${DB_HOST:8.140.231.75}
     port: ${DB_PORT:53666}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:Ryuunami080913}
+    password: ${DB_PASSWORD:}
     database: ${DB_DATABASE:momo_gateway}
     params: ${DB_PARAMS:useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai}
     initial-size: ${DB_INITIAL_SIZE:20}
@@ -20,7 +20,7 @@ gateway-config:
     max-life-time: ${DB_MAX_LIFE_TIME:15m}
   redis:
     mode: ${REDIS_MODE:standalone}
-    password: ${REDIS_PASSWORD:Ryuunami080913}
+    password: ${REDIS_PASSWORD:}
     host: ${REDIS_HOST:8.140.231.75}
     port: ${REDIS_PORT:59736}
     database: ${REDIS_DATABASE:0}
@@ -39,6 +39,8 @@ gateway-config:
     enabled: ${KAFKA_ENABLED:false}
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:8.140.231.75:9092}
     topic: ${KAFKA_ACCESS_LOG_TOPIC:momo-gateway-access-log}
+    username: ${KAFKA_USERNAME:admin}
+    password: ${KAFKA_PASSWORD:}
 spring:
   application:
     name: momo-gateway

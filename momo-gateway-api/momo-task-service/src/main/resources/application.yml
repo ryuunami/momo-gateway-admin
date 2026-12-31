@@ -1,0 +1,115 @@
+server:
+  port: 34000
+  servlet:
+    context-path: /task
+task:
+  alarm:
+    fail-enable: ${task-config.alarm.fail-enable}
+    success-enable: ${task-config.alarm.success-enable}
+    dingdinghook: ${task-config.alarm.dingdinghook}
+  remote:
+    gateway:
+      url: ${task-config.remote.gateway.url}
+      filter-api: ${task-config.remote.gateway.filter-api}
+spring:
+  # 数据源配置
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${task-config.mysql.host}:${task-config.mysql.port}/${task-config.mysql.database}?${task-config.mysql.params}
+    username: ${task-config.mysql.username}
+    password: ${task-config.mysql.password}
+    hikari:
+      minimum-idle: 50
+      maximum-pool-size: 500
+      idle-timeout: 18000
+      auto-commit: true
+      max-lifetime: 1800000
+      connection-timeout: 300000
+      connection-test-query: SELECT 1
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: classpath:public.txt
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+springdoc:
+  swagger-ui:
+    oauth:
+      clientId: exchange
+      clientSecret: exchange
+    path: /swagger-ui.html
+    enabled: ${task-config.swagger.enable}
+  oAuthFlow:
+    tokenUrl: ${task-config.swagger.token-url}
+spark:
+  java-home: /opt/java/openjdk
+  spark-home: /opt/soft/spark
+  app-source: /opt/app/momo-spark.jar
+  main-class: com.github.ryuunami.momo.spark.EnvRead
+  master: local[*]
+  deploy-mode: cluster
+  driver:
+    memory: 4g
+  executor:
+    memory: 4g
+    instances: 4
+    cores: 2
+    parallelism: 20
+    shuffle-partitions: 20
+    allowMultipleContexts: true
+  app-name: SparkJob
+db-scheduler:
+  # 是否启用 db-scheduler 调度引擎 (默认 true)
+  enabled: true
+  # 任务执行线程池大小，即限制集群中单个服务实例能同时并发执行的任务最大数 (建议根据并发任务数配置)
+  threads: 50
+  # 数据库扫描轮询时间间隔，控制 scheduler 隔多久去表里检索一次已到期的待执行任务 (缩短到 5s 可保证高实时性)
+  polling-interval: 5s
+schedule-admin:
+  enabled: ${task-config.schedule-admin.enabled}
+  reconcile-on-startup: true
+  ui:
+    enabled: ${task-config.schedule-admin.ui-enabled}
+    static-enabled: ${task-config.schedule-admin.ui-static-enabled:true}
+    path: ${task-config.schedule-admin.ui-path}
+    title: ${task-config.schedule-admin.ui-title}
+  auth:
+    enabled: ${task-config.schedule-admin.auth-enabled}
+    mode: ${task-config.schedule-admin.auth-mode:hybrid}
+    # 留空时启动将自动生成随机密钥并打印日志，生产环境建议通过环境变量注入
+    access-key: ${task-config.schedule-admin.access-key}
+    secret-key: ${task-config.schedule-admin.secret-key}
+    token-ttl: ${task-config.schedule-admin.token-ttl}
+    allow-header-signature: ${task-config.schedule-admin.allow-header-signature}
+  schema:
+    # 生产环境保持 false，手动执行 schedule-admin SQL 建表脚本；开发测试环境可设为 true
+    auto-init: ${task-config.schedule-admin.schema-auto-init}
+  log:
+    enabled: true
+    retention-days: ${task-config.schedule-admin.log-retention-days}
+    auto-cleanup: true
+  alert:
+    enabled: ${task-config.schedule-admin.alert-enabled}
+    default-fail-threshold: ${task-config.schedule-admin.alert-fail-threshold}
+    default-cooldown-minutes: ${task-config.schedule-admin.alert-cooldown-minutes}
+    dingtalk:
+      enabled: true
+      channel-name: "默认钉钉告警"
+      webhook-url: ${task-config.alarm.dingdinghook:}
+      secret: ${task-config.alarm.dingtalk-secret:}
+      notify-on-failure: ${task-config.alarm.fail-enable:true}
+      notify-on-dead: true
+      notify-on-recovery: true
+      notify-on-success: ${task-config.alarm.success-enable:false}

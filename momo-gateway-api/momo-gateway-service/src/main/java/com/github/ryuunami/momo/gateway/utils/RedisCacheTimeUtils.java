@@ -3,9 +3,8 @@ package com.github.ryuunami.momo.gateway.utils;
 /**
  * Redis缓存时间枚举类
  *
- * @author bo.liu
+ * @author ryuunami
  * @see
- * @since 2025/5/15 9:18
  */
 
 public enum RedisCacheTimeUtils {

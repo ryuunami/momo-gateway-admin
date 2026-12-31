@@ -16,9 +16,8 @@ import java.util.List;
 /**
  * <TODO description class purpose>
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/10/19 13:57
  */
 public class RouteUtil {
     public static String md5Info(RouteModel route) {

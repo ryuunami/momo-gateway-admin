@@ -111,7 +111,6 @@ public class CustomUserDetailsService implements UserDetailsService {
      * 增加UserInfo详细信息
      * 1、角色信息（判断claim中是否存在，存在则直接用code取得），ID，代码、名称，ID不返回
      * 2、资源信息（可访问的资源信息，使用权限ID取得），菜单资源、许可访问资源（考虑是否在score中配置） score：userinfo.menu，userinfo.permission
-     * @since 2023/10/10 8:45
      */
     public OidcUserInfo buildUserInfo(Map<String, Object> claimMap) {
         Object org = claimMap.get("org");

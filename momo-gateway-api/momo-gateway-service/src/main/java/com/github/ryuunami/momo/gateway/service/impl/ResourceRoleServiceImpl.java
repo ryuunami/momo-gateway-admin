@@ -20,8 +20,7 @@ import java.util.stream.Collectors;
  * 资源权限服务实现类
  * 负责从数据库加载权限配置并组织成Hash结构存入Redis
  *
- * @author bo.liu
- * @since 2026/1/28 15:24
+ * @author ryuunami
  */
 @Slf4j
 @Service

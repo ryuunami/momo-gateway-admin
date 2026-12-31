@@ -19,7 +19,7 @@ import java.util.*;
 /**
  * 限流方式
  *
- * @author LIU
+ * @author ryuunami
  * @version 1.0
  * @date 2022/11/20 16:13
  */

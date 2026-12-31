@@ -9,7 +9,6 @@ import lombok.*;
  *
  * @author ryuunami
  * @version 1.0
- * @since 2024/1/24 18:00
  */
 @Data
 @ToString

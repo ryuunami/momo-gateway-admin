@@ -29,8 +29,7 @@ import io.swagger.v3.oas.annotations.security.*;
 /**
  * swagger配置
  *
- * @author bo.liu
- * @since 2023/11/1 13:50
+ * @author ryuunami
  * @return
  */
 @OpenAPIDefinition(info = @Info(title = "数据转换网关-网关API",

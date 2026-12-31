@@ -1,7 +1,7 @@
 auth-config:
   redis:
     mode: ${REDIS_MODE:standalone}
-    password: ${REDIS_PASSWORD:Ryuunami080913}
+    password: ${REDIS_PASSWORD:}
     host: ${REDIS_HOST:8.140.231.75}
     port: ${REDIS_PORT:59736}
     database: ${REDIS_DATABASE:0}
@@ -13,7 +13,7 @@ auth-config:
     host: ${DB_HOST:8.140.231.75}
     port: ${DB_PORT:53666}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:Ryuunami080913}
+    password: ${DB_PASSWORD:}
     database: ${DB_DATABASE:momo_gateway}
     driver: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
     params: ${DB_PARAMS:useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai}

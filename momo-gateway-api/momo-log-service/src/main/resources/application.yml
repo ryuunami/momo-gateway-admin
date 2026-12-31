@@ -1,5 +1,5 @@
 server:
-  port: 29000
+  port: 33000
   servlet:
     context-path: /log
 log:
@@ -16,28 +16,23 @@ spring:
       maxLifetime: 1800000
   kafka:
     bootstrap-servers: ${log-config.kafka.bootstrap-servers}
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    properties:
+      security.protocol: SASL_PLAINTEXT
+      sasl.mechanism: PLAIN
+      sasl.jaas.config: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="${log-config.kafka.username}" password="${log-config.kafka.password}";'
     consumer:
-      # Spring Boot 4 和 Kafka 4.0 配置属性更新
-      auto-commit-interval: 500  # 修改：添加 -ms 后缀
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       group-id: ${log-config.kafka.group-id}
-      max-poll-records: 200 # 批次拉取数据的量
-      # 手动提交offset
+      auto-offset-reset: latest
       enable-auto-commit: false
+      max-poll-records: 200 # 批次拉取数据的量
       properties:
-        # Kafka 4.0 的额外配置属性
-        auto.offset.reset: latest
         session.timeout.ms: 30000
         max.poll.interval.ms: 300000
     listener:
-      ack-mode: manual_immediate
       type: batch
-    template:
-      default-topic: ${log-config.kafka.topic}
+      ack-mode: manual_immediate
   security:
     oauth2:
       resourceserver:

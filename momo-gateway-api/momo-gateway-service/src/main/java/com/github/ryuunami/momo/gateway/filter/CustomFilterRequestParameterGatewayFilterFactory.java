@@ -22,9 +22,8 @@ import static org.springframework.cloud.gateway.support.GatewayToStringStyler.fi
 /**
  * 修改请求参数过滤器
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/9/27 18:06
  */
 @Slf4j
 public class CustomFilterRequestParameterGatewayFilterFactory extends AbstractGatewayFilterFactory<CustomKeyValueConfig> {

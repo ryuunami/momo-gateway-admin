@@ -13,9 +13,8 @@ import java.util.Map;
 /**
  * <TODO description class purpose>
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/10/18 14:32
  */
 @Component
 @RequiredArgsConstructor

@@ -9,9 +9,8 @@ import java.time.LocalDateTime;
 /**
  * <TODO description class purpose>
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2024/2/18 18:21
  */
 @Data
 @ToString

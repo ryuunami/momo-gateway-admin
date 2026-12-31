@@ -16,7 +16,6 @@ import java.util.List;
  *
  * @author ryuunami
  * @version 1.0
- * @since 2023/11/8 16:25
  */
 public interface ConfRouteService {
 
@@ -34,7 +33,6 @@ public interface ConfRouteService {
      * @param search
      * @return reactor.core.publisher.Mono<Page < cn.com.eui.exchange.gateway.vo.ServiceRouteVo>>
      * @author ryuunami
-     * @since 2023/11/10 16:13
      */
     Mono<PagedModel<ServiceRouteVo>> findServiceRouteAndPager(ServiceRoutePageSearch search);
 

@@ -22,9 +22,8 @@ import java.util.UUID;
 /**
  * <TODO description class purpose>
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/11/1 16:26
  */
 @RequiredArgsConstructor
 @Service

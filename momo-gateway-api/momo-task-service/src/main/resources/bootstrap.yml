@@ -1,0 +1,42 @@
+task-config:
+  swagger:
+    enable: ${SWAGGER_ENABLE:true}
+    token-url: ${SWAGGER_TOKEN_URL:http://192.168.1.40:8888/auth/oauth/token}
+  mysql:
+    host: ${MYSQL_HOST:8.140.231.75}
+    port: ${MYSQL_PORT:53666}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+    database: ${MYSQL_DATABASE:momo_gateway}
+    params: ${MYSQL_PARAMS:useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai}
+  alarm:
+    fail-enable: ${ALARM_FAIL_ENABLE:true}
+    success-enable: ${ALARM_SUCCESS_ENABLE:true}
+    dingdinghook: ${ALARM_DINGDINGHOOK:}
+    dingtalk-secret: ${ALARM_DINGTALK_SECRET:}
+  schedule-admin:
+    enabled: ${SCHEDULE_ADMIN_ENABLED:true}
+    ui-enabled: ${SCHEDULE_ADMIN_UI_ENABLED:true}
+    ui-static-enabled: ${SCHEDULE_ADMIN_UI_STATIC_ENABLED:true}
+    ui-path: ${SCHEDULE_ADMIN_UI_PATH:/schedule-admin}
+    ui-title: ${SCHEDULE_ADMIN_UI_TITLE:Momo 任务调度中心}
+    auth-enabled: ${SCHEDULE_ADMIN_AUTH_ENABLED:true}
+    auth-mode: ${SCHEDULE_ADMIN_AUTH_MODE:hybrid}
+    access-key: ${SCHEDULE_ADMIN_ACCESS_KEY:admin}
+    secret-key: ${SCHEDULE_ADMIN_SECRET_KEY:}
+    token-ttl: ${SCHEDULE_ADMIN_TOKEN_TTL:12h}
+    allow-header-signature: ${SCHEDULE_ADMIN_ALLOW_HEADER_SIGNATURE:true}
+    schema-auto-init: ${SCHEDULE_ADMIN_SCHEMA_AUTO_INIT:false}
+    log-retention-days: ${SCHEDULE_ADMIN_LOG_RETENTION_DAYS:30}
+    alert-enabled: ${SCHEDULE_ADMIN_ALERT_ENABLED:true}
+    alert-fail-threshold: ${SCHEDULE_ADMIN_ALERT_FAIL_THRESHOLD:1}
+    alert-cooldown-minutes: ${SCHEDULE_ADMIN_ALERT_COOLDOWN_MINUTES:10}
+  remote:
+    gateway:
+      url: ${REMOTE_GATEWAY_URL:http://127.0.0.1:31000}
+      filter-api: ${REMOTE_GATEWAY_FILTER_API:/exchange/cache/init/filter}
+spring:
+  application:
+    name: momo-task-service
+  profiles:
+    active: ${NACOS_PROFILES:default}

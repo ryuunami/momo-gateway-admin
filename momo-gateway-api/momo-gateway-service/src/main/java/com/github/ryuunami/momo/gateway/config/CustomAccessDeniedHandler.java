@@ -20,8 +20,7 @@ import java.net.URI;
  * 自定义权限拒绝处理器
  * 当用户认证成功但权限不足时（403），统一返回格式化的错误信息
  *
- * @author bo.liu
- * @since 2026/1/28
+ * @author ryuunami
  */
 @Slf4j
 @Component

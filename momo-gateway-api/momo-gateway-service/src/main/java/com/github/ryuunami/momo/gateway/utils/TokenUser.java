@@ -17,8 +17,7 @@ import java.util.stream.Collectors;
 /**
  * 用户信息取得
  *
- * @author bo.liu
- * @since 2023/11/21 9:58
+ * @author ryuunami
  */
 @Component
 @Slf4j

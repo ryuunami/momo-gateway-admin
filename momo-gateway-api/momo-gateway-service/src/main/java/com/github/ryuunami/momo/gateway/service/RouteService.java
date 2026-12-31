@@ -16,8 +16,7 @@ public interface RouteService {
     /**
      * 从数据库加载全部路由信息
      *
-     * @author bo.liu
-     * @since 2023/10/20 14:15
+     * @author ryuunami
      * @return reactor.core.publisher.Mono<java.lang.String>
      */
     Mono<String> reloadRoute();
@@ -25,8 +24,7 @@ public interface RouteService {
     /**
      * 从数据库加载单个路由信息
      *
-     * @author bo.liu
-     * @since 2023/10/20 14:15
+     * @author ryuunami
      * @return reactor.core.publisher.Mono<java.lang.String>
      */
     Mono<String> reloadRoute(String serviceId, String serviceRouteId);
@@ -34,7 +32,7 @@ public interface RouteService {
 
     /**
      * 路由信息提取
-     * @author bo.liu
+     * @author ryuunami
      * @Date 15:44 2025/8/11
      * @Param
      * @return
@@ -43,8 +41,7 @@ public interface RouteService {
     /**
      * 先删除所有路由，在增加，用户路由立即修改后，从新加载路由
      *
-     * @author bo.liu
-     * @since 2023/10/27 11:03
+     * @author ryuunami
      * @return reactor.core.publisher.Mono<java.lang.String>
      */
     Mono<String> deleteAllAndLoadRoute();
@@ -53,8 +50,7 @@ public interface RouteService {
      * 数据库路由模型转换成gateway路由对象
      * 生成的路由中，第一条是主路由，路由md5信息由第一条确定
      * @param route
-     * @author bo.liu
-     * @since 2023/10/20 14:17
+     * @author ryuunami
      * @return org.springframework.cloud.gateway.route.RouteDefinition
      */
     public List<RouteDefinition> convertRoute(RouteModel route);
@@ -62,8 +58,7 @@ public interface RouteService {
     /**
      * 提取并刷新路由
      *
-     * @author bo.liu
-     * @since 2023/10/20 14:18
+     * @author ryuunami
      * @return reactor.core.publisher.Mono<java.lang.String>
      */
     Mono<String> reloadAndRefreshRoute();
@@ -71,8 +66,7 @@ public interface RouteService {
     /**
      * 提取并刷新单个路由
      *
-     * @author bo.liu
-     * @since 2023/10/20 14:18
+     * @author ryuunami
      * @return reactor.core.publisher.Mono<java.lang.String>
      */
     Mono<String> reloadAndRefreshSingleRoute(String serviceId, String serviceRouteId);
@@ -87,8 +81,7 @@ public interface RouteService {
      * 刷新路由
      *
      * @param byMetadata
-     * @author bo.liu
-     * @since 2023/10/20 14:18
+     * @author ryuunami
      * @return reactor.core.publisher.Mono<java.lang.Void>
      */
     Mono<Void> refresh(List<String> byMetadata);

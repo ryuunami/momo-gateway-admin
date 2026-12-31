@@ -25,9 +25,8 @@ import static org.springframework.cloud.gateway.support.GatewayToStringStyler.fi
 /**
  * 权限转换过滤器
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/9/28 9:57
  */
 @Slf4j
 public class CustomModifyAuthorizationGatewayFilterFactory extends AbstractGatewayFilterFactory<CustomKeyValueConfig> {

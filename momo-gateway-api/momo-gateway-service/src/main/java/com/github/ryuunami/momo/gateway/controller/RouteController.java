@@ -20,7 +20,6 @@ import reactor.core.publisher.Mono;
  *
  * @author ryuunami
  * @version 1.0
- * @since 2023/10/17 17:11
  */
 @RestController
 @RequestMapping("/gateway/route")

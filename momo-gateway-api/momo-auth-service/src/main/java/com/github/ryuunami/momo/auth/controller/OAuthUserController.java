@@ -39,8 +39,7 @@ public class OAuthUserController {
      * 附带一些标题配置，在配置文件中读取
      * 用于不同环境下，标题不同的需求
      *
-     * @author LIU
-     * @date 2023/3/13 21:05
+     * @author ryuunami
      * @return org.springframework.web.servlet.ModelAndView
      */
     @GetMapping("/login")

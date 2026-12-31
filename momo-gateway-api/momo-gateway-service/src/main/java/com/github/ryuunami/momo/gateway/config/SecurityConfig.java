@@ -18,9 +18,8 @@ import org.springframework.security.web.server.authorization.ServerAccessDeniedH
 /**
  * <TODO description class purpose>
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/9/5 18:15
  */
 @Configuration
 @EnableWebFluxSecurity

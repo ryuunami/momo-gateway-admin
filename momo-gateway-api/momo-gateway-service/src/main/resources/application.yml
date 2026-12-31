@@ -9,7 +9,11 @@ gateway:
     topic: ${gateway-config.kafka.topic:momo-gateway-access-log}
 spring:
   kafka:
-    bootstrap-servers: ${gateway-config.kafka.bootstrap-servers:8.140.231.75:9092}
+    bootstrap-servers: ${gateway-config.kafka.bootstrap-servers}
+    properties:
+      security.protocol: SASL_PLAINTEXT
+      sasl.mechanism: PLAIN
+      sasl.jaas.config: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="${gateway-config.kafka.username}" password="${gateway-config.kafka.password}";'
     producer:
       retries: 1
       batch-size: 16384

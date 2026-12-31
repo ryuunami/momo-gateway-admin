@@ -56,7 +56,7 @@ public class LocalDateTimeUtil {
      *
      * @param timeStr
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static LocalDateTime parse(String timeStr) {
         return parse(timeStr, YYYY_MM_DD_HH_MM_SS);
@@ -68,7 +68,7 @@ public class LocalDateTimeUtil {
      * @param timeStr 时间
      * @param pattern 格式
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static LocalDateTime parse(String timeStr, String pattern) {
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern(pattern);
@@ -80,7 +80,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @return java.lang.String
-     * @author LIU
+     * @author ryuunami
      */
     public static String parse(LocalDateTime time) {
         return parse(time, YYYY_MM_DD_HH_MM_SS);
@@ -92,7 +92,7 @@ public class LocalDateTimeUtil {
      * @param time
      * @param pattern
      * @return java.lang.String
-     * @author LIU
+     * @author ryuunami
      */
     public static String parse(LocalDateTime time, String pattern) {
         if (time == null) {
@@ -108,7 +108,7 @@ public class LocalDateTimeUtil {
      * @param time
      * @param pattern
      * @return java.lang.String
-     * @author LIU
+     * @author ryuunami
      */
     public static String parse(Date time, String pattern) {
         if (time == null) {
@@ -124,7 +124,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @return java.lang.Long
-     * @author LIU
+     * @author ryuunami
      */
     public static Long parseTimestamp(LocalDateTime time) {
         return time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
@@ -135,7 +135,7 @@ public class LocalDateTimeUtil {
      *
      * @param time， yyyy-MM-dd HH:mm:ss 形式
      * @return java.lang.Long
-     * @author LIU
+     * @author ryuunami
      */
     public static Long parseTimestamp(String time) {
         return parse(time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
@@ -146,7 +146,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @return java.lang.Long
-     * @author LIU
+     * @author ryuunami
      */
     public static Long parseSecond(LocalDateTime time) {
         return time.atZone(ZoneId.systemDefault()).toInstant().getEpochSecond();
@@ -157,7 +157,7 @@ public class LocalDateTimeUtil {
      *
      * @param timestamp
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static LocalDateTime parseTimestamp(Long timestamp) {
         return LocalDateTime.ofInstant(Instant.ofEpochMilli(timestamp), ZoneId.systemDefault());
@@ -178,7 +178,7 @@ public class LocalDateTimeUtil {
      *
      * @param date
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static LocalDateTime parseLdt(Date date) {
         return LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
@@ -189,7 +189,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @return java.util.Date
-     * @author LIU
+     * @author ryuunami
      */
     public static Date parseDate(LocalDateTime time) {
         return Date.from(time.atZone(ZoneId.systemDefault()).toInstant());
@@ -211,7 +211,7 @@ public class LocalDateTimeUtil {
      * @param t1
      * @param t2
      * @return boolean
-     * @author LIU
+     * @author ryuunami
      */
     public static boolean isBefore(LocalDateTime t1, LocalDateTime t2) {
         return t1.isBefore(t2);
@@ -223,7 +223,7 @@ public class LocalDateTimeUtil {
      * @param t1
      * @param t2
      * @return boolean
-     * @author LIU
+     * @author ryuunami
      */
     public static boolean isAfter(LocalDateTime t1, LocalDateTime t2) {
         return t1.isAfter(t2);
@@ -238,7 +238,7 @@ public class LocalDateTimeUtil {
      * @param hour
      * @param minute
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static LocalDateTime of(int year, int month, int dayOfMonth, int hour, int minute) {
         return LocalDateTime.of(year, month, dayOfMonth, hour, minute);
@@ -255,7 +255,7 @@ public class LocalDateTimeUtil {
      * @param second
      * @param nanoOfSecond
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static LocalDateTime of(int year, int month, int dayOfMonth, int hour, int minute, int second, int nanoOfSecond) {
         return LocalDateTime.of(year, month, dayOfMonth, hour, minute, second, nanoOfSecond);
@@ -269,7 +269,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static LocalDateTime getDayStart(LocalDateTime time) {
         return time.withHour(0)
@@ -283,7 +283,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      * @date 2022/9/17 19:26
      */
     public static LocalDateTime getDayEnd(LocalDateTime time) {
@@ -299,7 +299,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @return int
-     * @author LIU
+     * @author ryuunami
      */
     public static int week(LocalDateTime time) {
         return time.getDayOfWeek().getValue();
@@ -320,7 +320,7 @@ public class LocalDateTimeUtil {
      *               年    ChronoUnit.YEARS
      *               </P>
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static LocalDateTime plus(LocalDateTime time, long number, TemporalUnit field) {
         return time.plus(number, field);
@@ -341,7 +341,7 @@ public class LocalDateTimeUtil {
      *               年    ChronoUnit.YEARS
      *               </P>
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static LocalDateTime subtract(LocalDateTime time, long number, TemporalUnit field) {
         return time.minus(number, field);
@@ -363,7 +363,7 @@ public class LocalDateTimeUtil {
      *                  年    ChronoUnit.YEARS
      *                  </P>
      * @return java.time.LocalDateTime
-     * @author LIU
+     * @author ryuunami
      */
     public static long betweenTwoTime(LocalDateTime startTime, LocalDateTime endTime, ChronoUnit field) {
         Period period = Period.between(LocalDate.from(startTime), LocalDate.from(endTime));
@@ -381,7 +381,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime weekFirstDay(LocalDateTime time, int num) {
@@ -396,7 +396,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime weekLastDay(LocalDateTime time, int num) {
@@ -411,7 +411,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime monthFirstDay(LocalDateTime time, int num) {
@@ -425,7 +425,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime monthLastDay(LocalDateTime time, int num) {
@@ -439,7 +439,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime yearFirstDay(LocalDateTime time, int num) {
@@ -454,7 +454,7 @@ public class LocalDateTimeUtil {
      *
      * @param time
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime yearLastDay(LocalDateTime time, int num) {
@@ -468,7 +468,7 @@ public class LocalDateTimeUtil {
      * 获取整点--  把指定时间的 分+秒设置为0
      *
      * @param time
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime getTheHour(LocalDateTime time) {
@@ -482,7 +482,7 @@ public class LocalDateTimeUtil {
      * 获取加或减N周的第一天
      * 
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime weekFirst(int num) {
@@ -497,7 +497,7 @@ public class LocalDateTimeUtil {
      * 获取加或减N周的最后一天
      * 
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime weekLast(int num) {
@@ -511,7 +511,7 @@ public class LocalDateTimeUtil {
      * 获取加或减N月的第一天
      *
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime monthFirst(int num) {
@@ -524,7 +524,7 @@ public class LocalDateTimeUtil {
      * 获取加或减N月的最后天
      *
      * @param num
-     * @author LIU
+     * @author ryuunami
      * @return java.time.LocalDateTime
      */
     public static LocalDateTime monthLast(int num) {

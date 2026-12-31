@@ -27,9 +27,8 @@ import java.util.stream.Collectors;
  * 2. 校验JWT是否单用户
  * 3. 校验JWT是否被作废
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/10/23 14:09
  */
 @Slf4j
 public class AuthenticationManager implements ReactiveAuthenticationManager {

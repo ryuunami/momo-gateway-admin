@@ -18,9 +18,8 @@ import java.util.Set;
 /**
  * <TODO description class purpose>
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/9/8 16:54
  */
 @Configuration
 @RequiredArgsConstructor

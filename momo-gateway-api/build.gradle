@@ -18,7 +18,9 @@ allprojects {
 
     //设置仓库
     repositories {
+        mavenLocal()
         maven { url 'https://maven.aliyun.com/nexus/content/groups/public/' }
+        mavenCentral()
         maven { url 'https://repo.spring.io/milestone'}
     }
 }
@@ -26,8 +28,6 @@ allprojects {
 subprojects {
     apply plugin: 'idea'
     apply plugin: 'java-library'
-    apply plugin: 'org.springframework.boot'
-    apply plugin: "io.spring.dependency-management"
     def javaVersion = project.findProperty('project_jdk') ?: '25'
     // 设置工具链
     java {
@@ -36,19 +36,24 @@ subprojects {
         }
     }
 
-    dependencyManagement {
-        imports {
-            mavenBom libraries.'spring-cloud'
-        }
-    }
+    if (project.name != 'momo-spark') {
+        apply plugin: 'org.springframework.boot'
+        apply plugin: "io.spring.dependency-management"
 
-    dependencies {
-        implementation 'org.springframework.boot:spring-boot-devtools'  // 允许进行项目的热部署
-        // 以下为测试环境的相关依赖配置
-        testImplementation 'org.springframework.boot:spring-boot-starter-test'
-        // 以下为Lombok插件的相关依赖配置
-        compileOnly libraries.'lombok'  // 在编译的时候生效
-        annotationProcessor libraries.'lombok'  // 在注解的时候让其生效
+        dependencyManagement {
+            imports {
+                mavenBom libraries.'spring-cloud'
+            }
+        }
+
+        dependencies {
+            implementation 'org.springframework.boot:spring-boot-devtools'  // 允许进行项目的热部署
+            // 以下为测试环境的相关依赖配置
+            testImplementation 'org.springframework.boot:spring-boot-starter-test'
+            // 以下为Lombok插件的相关依赖配置
+            compileOnly libraries.'lombok'  // 在编译的时候生效
+            annotationProcessor libraries.'lombok'  // 在注解的时候让其生效
+        }
     }
 
     test {

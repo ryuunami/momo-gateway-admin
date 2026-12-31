@@ -23,9 +23,8 @@ import static org.springframework.cloud.gateway.support.GatewayToStringStyler.fi
 /**
  * 用于路径中的参数转换
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/9/27 13:54
  */
 @Slf4j
 public class CustomRewritePathGatewayFilterFactory extends AbstractGatewayFilterFactory<CustomKeyValueConfig> {

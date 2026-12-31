@@ -19,9 +19,8 @@ import java.util.List;
 /**
  * <TODO description class purpose>
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/11/13 15:29
  */
 @Repository
 @RequiredArgsConstructor

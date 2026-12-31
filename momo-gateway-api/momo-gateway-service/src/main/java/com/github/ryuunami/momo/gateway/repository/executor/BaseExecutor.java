@@ -10,9 +10,8 @@ import reactor.core.publisher.Mono;
 /**
  * <TODO description class purpose>
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/11/13 15:13
  */
 
 public interface BaseExecutor<T> {

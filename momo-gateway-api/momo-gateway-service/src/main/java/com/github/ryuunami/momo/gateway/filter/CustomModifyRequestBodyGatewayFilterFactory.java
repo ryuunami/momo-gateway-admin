@@ -33,9 +33,8 @@ import static org.springframework.cloud.gateway.support.GatewayToStringStyler.fi
 /**
  * GatewayFilter that modifies the request body.
  *
- * @author bo.liu
+ * @author ryuunami
  * @version 1.0
- * @since 2023/9/14 18:32
  */
 @Slf4j
 public class CustomModifyRequestBodyGatewayFilterFactory

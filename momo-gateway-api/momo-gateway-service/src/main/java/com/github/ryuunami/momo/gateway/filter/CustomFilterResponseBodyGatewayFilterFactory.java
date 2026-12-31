@@ -48,9 +48,8 @@ import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.O
 /**
  * GatewayFilter that filter the request body.
  *
- * @author bo.liu
+ * @author ryuunami
  * @return
- * @since 2024/1/23 15:09
  */
 @Slf4j
 public class CustomFilterResponseBodyGatewayFilterFactory
